@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" fill="#111317"/>
+  <!-- M-inspired precision tricolor top accent bar -->
+  <rect x="0" y="0" width="22" height="5" fill="#0066B1"/>
+  <rect x="22" y="0" width="20" height="5" fill="#1C69D4"/>
+  <rect x="42" y="0" width="22" height="5" fill="#E2231A"/>
+  <!-- Mini-split indoor unit chassis frame -->
+  <rect x="8" y="13" width="48" height="22" stroke="#F5F7FA" stroke-width="2.5" fill="#181B22"/>
+  <!-- Precision louver blades -->
+  <line x1="13" y1="20" x2="51" y2="20" stroke="#9BA3B4" stroke-width="2"/>
+  <line x1="13" y1="26" x2="51" y2="26" stroke="#F5F7FA" stroke-width="2"/>
+  <!-- Status LED indicators -->
+  <rect x="44" y="16" width="5" height="2" fill="#0066B1"/>
+  <rect x="37" y="16" width="5" height="2" fill="#E2231A"/>
+  <!-- Dual thermal airflow waves (cooling cobalt + heating crimson) -->
+  <path d="M16 42 C20 48, 12 52, 16 57" stroke="#0066B1" stroke-width="3" stroke-linecap="square"/>
+  <path d="M27 42 C31 48, 23 52, 27 57" stroke="#1C69D4" stroke-width="3" stroke-linecap="square"/>
+  <path d="M38 42 C42 48, 34 52, 38 57" stroke="#E2231A" stroke-width="3" stroke-linecap="square"/>
+  <path d="M49 42 C53 48, 45 52, 49 57" stroke="#E2231A" stroke-width="3" stroke-linecap="square"/>
+</svg>

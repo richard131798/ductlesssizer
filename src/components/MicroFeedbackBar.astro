@@ -1,0 +1,87 @@
+---
+import { SITE } from '../config/site';
+
+interface Props {
+  label?: string;
+}
+
+const { label = `${SITE.name} sizing calculation` } = Astro.props;
+const chips = SITE.feedbackChips || ['Missing a model', 'BTU offset', 'Voltage question', 'Layout issue'];
+---
+
+<div id="fb-bar" class="no-print mt-6 w-full panel-chassis px-4 py-3.5 text-xs" style="color:var(--muted)">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <span class="font-mono font-bold uppercase tracking-wider" style="color:var(--ink)">Was this {label} accurate?</span>
+    <div id="fb-actions" class="flex items-center gap-2">
+      <button type="button" data-fb-vote="up" class="ui-btn-outline cursor-pointer px-3 py-1.5 font-mono text-[11px]">Yes, Accurate</button>
+      <button type="button" data-fb-vote="down" class="ui-btn-outline cursor-pointer px-3 py-1.5 font-mono text-[11px]">Report Issue</button>
+    </div>
+  </div>
+  <div id="fb-panel" class="hidden mt-3 pt-3 border-t space-y-2.5" style="border-color:var(--border)">
+    <div class="flex flex-wrap gap-1.5">
+      {chips.map((c) => (
+        <button type="button" data-fb-chip={c} class="cursor-pointer border px-2.5 py-1 font-mono text-[11px] font-semibold transition" style="background:var(--surface-alt);border-color:var(--border-strong);color:var(--ink)">
+          {c}
+        </button>
+      ))}
+    </div>
+    <div class="flex items-center gap-2">
+      <input id="fb-note" name="feedback_note" type="text" maxlength="90" placeholder="Optional note (max 90 chars, no URLs)..." class="flex-1 border px-2.5 py-1.5 text-xs" style="background:var(--surface-alt);border-color:var(--border-strong);color:var(--ink)" />
+      <button id="fb-send" type="button" class="ui-btn-primary cursor-pointer px-3.5 py-1.5 text-[11px]">Send</button>
+    </div>
+  </div>
+  <p id="fb-thanks" class="hidden mt-1.5 font-mono text-xs font-semibold" style="color:var(--lcd-green)"></p>
+</div>
+
+<script is:inline>
+  (function () {
+    var root = document.getElementById('fb-bar');
+    if (!root) return;
+    var key = 'fb_' + location.pathname;
+    var alreadySent = false;
+    try { alreadySent = sessionStorage.getItem(key) === '1'; } catch (e) {}
+    if (alreadySent) {
+      document.getElementById('fb-actions')?.classList.add('hidden');
+      var t0 = document.getElementById('fb-thanks');
+      if (t0) { t0.textContent = 'Thank you — feedback recorded.'; t0.classList.remove('hidden'); }
+      return;
+    }
+    var pickedChip = '';
+    function submitFb(payload) {
+      try { sessionStorage.setItem(key, '1'); } catch (e) {}
+      fetch('/api/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'feedback', path: location.pathname, meta: payload.slice(0, 120) }),
+        keepalive: true,
+      }).catch(function () {});
+      document.getElementById('fb-actions')?.classList.add('hidden');
+      document.getElementById('fb-panel')?.classList.add('hidden');
+      var t = document.getElementById('fb-thanks');
+      if (t) { t.textContent = 'Thank you — we review every report to keep BTU & SEER2 data accurate.'; t.classList.remove('hidden'); }
+    }
+    root.querySelectorAll('[data-fb-vote]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (b.getAttribute('data-fb-vote') === 'up') submitFb('up:accurate');
+        else document.getElementById('fb-panel')?.classList.remove('hidden');
+      });
+    });
+    root.querySelectorAll('[data-fb-chip]').forEach(function (c) {
+      c.addEventListener('click', function () {
+        pickedChip = c.getAttribute('data-fb-chip') || '';
+        root.querySelectorAll('[data-fb-chip]').forEach(function (x) {
+          x.style.background = 'var(--surface-alt)';
+          x.style.color = 'var(--ink)';
+          x.style.borderColor = 'var(--border-strong)';
+        });
+        c.style.background = 'var(--accent)';
+        c.style.color = '#FFFFFF';
+        c.style.borderColor = 'var(--accent-light)';
+      });
+    });
+    document.getElementById('fb-send')?.addEventListener('click', function () {
+      var note = ((document.getElementById('fb-note') || {}).value || '').replace(/https?:\/\/\S+|www\.\S+/gi, '').trim().slice(0, 90);
+      submitFb('report:' + (pickedChip || 'other') + (note ? ' | ' + note : ''));
+    });
+  })();
+</script>

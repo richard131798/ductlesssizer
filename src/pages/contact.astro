@@ -1,0 +1,286 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const contactEmail = 'dl@ductlesssizer.com';
+
+const contactLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ContactPage',
+  name: `Contact ${SITE.name}`,
+  url: `${SITE.url}/contact/`,
+  mainEntity: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+    email: contactEmail,
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'technical support and AHRI spec corrections',
+      email: contactEmail,
+      availableLanguage: ['English'],
+    },
+  },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Contact', item: `${SITE.url}/contact/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'How quickly does DuctlessSizer publish verified AHRI spec corrections?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'All verified AHRI certificate updates, SEER2 or HSPF2 revisions, and cold-climate low-ambient capacity corrections are audited against official AHRI records and published within 72 hours.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Can DuctlessSizer issue stamped ACCA Manual J forms for building permits?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'No. DuctlessSizer provides preliminary browser-local load estimates for planning only. Municipal permit stamps, blower-door infiltration tests, and refrigerant commissioning require a licensed HVAC contractor with EPA Section 608 certification.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Does DuctlessSizer accept manufacturer sponsorships or paid rankings?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'No. DuctlessSizer accepts 0% brand sponsorships or paid placements. Every unit comparison and cold-climate derating threshold is derived strictly from published AHRI submittals and SEER2/HSPF2 test data.',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Contact & AHRI Spec Corrections — DuctlessSizer"
+  description="Report 2026 AHRI submittal updates, Manual J load feedback, or cold-climate mini-split spec corrections to DuctlessSizer. 72-hour verification SLA."
+  pageType="contact"
+  jsonLd={[contactLd, breadcrumbLd, faqLd]}
+>
+  <article class="mx-auto max-w-4xl px-4 py-10 sm:px-6 space-y-6">
+    <header class="border-b pb-4 space-y-2" style="border-color:var(--border)">
+      <div class="font-mono text-[10px] uppercase tracking-[0.14em]" style="color:var(--accent)">
+        72-Hour AHRI &amp; Manual J Spec Correction SLA · Zero Brand Sponsorship
+      </div>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-tight" style="color:var(--ink)">
+        Contact &amp; AHRI Spec Corrections
+      </h1>
+      <p class="text-sm leading-relaxed" style="color:var(--body)">
+        Report updated 2026 AHRI certificates, SEER2/HSPF2 revisions, low-ambient 5°F or -15°F capacity shifts, or ACCA Manual J load edge cases directly to the {SITE.name} engineering desk.
+      </p>
+    </header>
+
+    <section class="panel-chassis p-5 space-y-4" data-track-sec="contact_email">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="font-mono text-[10px] uppercase tracking-[0.14em]" style="color:var(--muted)">
+            Direct Editorial &amp; Spec Desk
+          </div>
+          <a
+            href={`mailto:${contactEmail}`}
+            class="font-mono text-lg sm:text-xl font-bold underline"
+            style="color:var(--accent)"
+          >
+            {contactEmail}
+          </a>
+        </div>
+        <button
+          id="copy-contact-email-btn"
+          type="button"
+          data-email={contactEmail}
+          class="spring-press inline-flex items-center gap-2 border px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.1em] cursor-pointer"
+          style="background:var(--surface-alt);border-color:var(--border-strong);color:var(--ink)"
+        >
+          <span id="copy-contact-email-label">Copy Email Address</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2 font-mono text-xs">
+        <div class="lcd-well p-3 space-y-1">
+          <div class="text-[10px] uppercase tracking-wider" style="color:var(--muted)">Spec Correction SLA</div>
+          <div class="font-bold" style="color:var(--ink)">72 Hours Max</div>
+        </div>
+        <div class="lcd-well p-3 space-y-1">
+          <div class="text-[10px] uppercase tracking-wider" style="color:var(--muted)">Tracked Database</div>
+          <div class="font-bold" style="color:var(--ink)">10 Units · 12 Pairs</div>
+        </div>
+        <div class="lcd-well p-3 space-y-1">
+          <div class="text-[10px] uppercase tracking-wider" style="color:var(--muted)">Efficiency Span</div>
+          <div class="font-bold" style="color:var(--ink)">19.0–38.0 SEER2</div>
+        </div>
+        <div class="lcd-well p-3 space-y-1">
+          <div class="text-[10px] uppercase tracking-wider" style="color:var(--muted)">Sponsorship Policy</div>
+          <div class="font-bold" style="color:var(--ink)">0% Paid Placement</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-chassis p-5 space-y-3" data-track-sec="sla_matrix">
+      <h2 class="font-display text-lg font-bold uppercase" style="color:var(--ink)">
+        Verification Scope &amp; Response SLA Matrix
+      </h2>
+      <p class="text-xs leading-relaxed" style="color:var(--body)">
+        Every technical correction is cross-checked against primary AHRI certificates, manufacturer engineering submittals, or ACCA Manual J 8th Edition tables before deployment.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse font-mono text-xs">
+          <thead>
+            <tr class="border-b" style="border-color:var(--border-strong);color:var(--muted)">
+              <th class="py-2 pr-4 uppercase text-[10px]">Inquiry Type</th>
+              <th class="py-2 pr-4 uppercase text-[10px]">Required Reference</th>
+              <th class="py-2 pr-4 uppercase text-[10px]">Audit Standard</th>
+              <th class="py-2 uppercase text-[10px]">Target SLA</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--border);color:var(--body)">
+            <tr>
+              <td class="py-2.5 pr-4 font-bold" style="color:var(--ink)">AHRI / SEER2 / HSPF2 Update</td>
+              <td class="py-2.5 pr-4">AHRI Reference # &amp; model pair</td>
+              <td class="py-2.5 pr-4">AHRI Directory PDF</td>
+              <td class="py-2.5 font-bold" style="color:var(--accent)">72 Hours</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-bold" style="color:var(--ink)">5°F / -15°F / -22°F Derating</td>
+              <td class="py-2.5 pr-4">Submittal capacity table (BTU/h)</td>
+              <td class="py-2.5 pr-4">NEEP / OEM Submittal</td>
+              <td class="py-2.5 font-bold" style="color:var(--accent)">72 Hours</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-bold" style="color:var(--ink)">Manual J Multiplier / Zone Bug</td>
+              <td class="py-2.5 pr-4">Sq ft, ceiling height (8–14 ft), IECC Zone</td>
+              <td class="py-2.5 pr-4">ACCA Manual J 8th Ed.</td>
+              <td class="py-2.5 font-bold" style="color:var(--accent)">72 Hours</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-bold" style="color:var(--ink)">Breaker / Voltage Correction</td>
+              <td class="py-2.5 pr-4">Nameplate 115V / 230V MCA &amp; MOP</td>
+              <td class="py-2.5 pr-4">NEC Article 440</td>
+              <td class="py-2.5 font-bold" style="color:var(--accent)">72 Hours</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-bold" style="color:var(--ink)">Paid Placement / Sponsorship</td>
+              <td class="py-2.5 pr-4">Not accepted ($0 commercial tier)</td>
+              <td class="py-2.5 pr-4">Editorial Charter</td>
+              <td class="py-2.5" style="color:var(--muted)">Auto-Declined</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel-chassis p-5 space-y-3" data-track-sec="submission_checklist">
+      <h2 class="font-display text-lg font-bold uppercase" style="color:var(--ink)">
+        What to Include in an AHRI or Manual J Report
+      </h2>
+      <ul class="list-disc pl-5 space-y-1.5 text-xs leading-relaxed" style="color:var(--body)">
+        <li><strong style="color:var(--ink)">Exact Page URL:</strong> Include the specific calculator preset, <code>/btu/</code> proof, or <code>/compare/</code> page where you spotted the discrepancy.</li>
+        <li><strong style="color:var(--ink)">AHRI Certificate Number:</strong> Provide the 9-digit AHRI reference ID plus exact indoor and outdoor model numbers (e.g., 12,000 BTU, 18,000 BTU, or 24,000 BTU match).</li>
+        <li><strong style="color:var(--ink)">Rated Capacity &amp; Efficiency Metrics:</strong> Note the official SEER2, HSPF2, rated cooling BTU/h at 95°F, and heating BTU/h at 47°F and 5°F ambient.</li>
+        <li><strong style="color:var(--ink)">Electrical &amp; Line-Set Specs:</strong> Flag any 115V 20A vs. 208/230V 15A–40A breaker mismatch, flare size (1/4" × 3/8" or 1/4" × 1/2"), or refrigerant transition (R-410A vs. R-454B / R-32).</li>
+      </ul>
+    </section>
+
+    <section class="panel-chassis p-5 space-y-3" data-track-sec="standards_links">
+      <h2 class="font-display text-lg font-bold uppercase" style="color:var(--ink)">
+        Primary Standards Used for Verification
+      </h2>
+      <p class="text-xs leading-relaxed" style="color:var(--body)">
+        Before submitting a capacity or efficiency correction, cross-check the active certificate or load standard at the issuing authority:
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono text-xs">
+        <a
+          href="https://www.acca.org/standards/technical-manuals/manual-j"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="lcd-well p-3.5 flex items-center justify-between gap-2 hover:opacity-90"
+        >
+          <span style="color:var(--ink)">ACCA Manual J</span>
+          <span style="color:var(--accent)">↗</span>
+        </a>
+        <a
+          href="https://www.ahridirectory.org/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="lcd-well p-3.5 flex items-center justify-between gap-2 hover:opacity-90"
+        >
+          <span style="color:var(--ink)">AHRI Directory</span>
+          <span style="color:var(--accent)">↗</span>
+        </a>
+        <a
+          href="https://www.energystar.gov/products/ductless_heating_cooling"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="lcd-well p-3.5 flex items-center justify-between gap-2 hover:opacity-90"
+        >
+          <span style="color:var(--ink)">ENERGY STAR</span>
+          <span style="color:var(--accent)">↗</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="panel-chassis p-5 border-l-4 space-y-2.5" style="border-left-color:var(--crimson)" data-track-sec="safety_notice">
+      <h2 class="font-display text-base font-bold uppercase" style="color:var(--ink)">
+        EPA Section 608 &amp; Licensed HVAC Contractor Notice
+      </h2>
+      <p class="text-xs leading-relaxed" style="color:var(--body)">
+        {SITE.name} provides preliminary ACCA Manual J load estimates and equipment specification comparisons for planning only. We do not diagnose refrigerant leaks, issue stamped permit load forms, or replace an on-site blower-door audit. Federal law requires an <strong style="color:var(--ink)">EPA Section 608</strong> certified technician to handle pressurized refrigerants (R-410A, R-454B, R-32), run dry-nitrogen pressure tests, and evacuate flared line sets below <strong style="color:var(--ink)">500 microns</strong>. Always engage a <strong style="color:var(--ink)">licensed HVAC contractor</strong> and licensed electrician for final load sign-off and NEC Article 440 outdoor disconnect wiring.
+      </p>
+    </section>
+
+    <section class="panel-chassis p-5 space-y-2 text-xs leading-relaxed" style="color:var(--body)" data-track-sec="independence_disclosure">
+      <h2 class="font-display text-base font-bold uppercase" style="color:var(--ink)">
+        Zero Brand Sponsorship Disclosure
+      </h2>
+      <p>
+        {SITE.name} is 100% independently operated and accepts <strong style="color:var(--ink)">zero brand sponsorships, paid rankings, or manufacturer review fees</strong>. Equipment rankings and cold-climate derating flags are derived strictly from published AHRI certificates, SEER2/HSPF2 ratings, and minimum heating ambient specs. Outbound retailer links routed through <code>/api/go</code> participate in the Amazon Associates Program (<code>tag=fieldspec-20</code>), earning a small commission at $0 extra cost to readers.
+      </p>
+      <div class="pt-2 flex flex-wrap gap-3 font-mono text-xs">
+        <a
+          href="/"
+          class="spring-press inline-flex items-center gap-1.5 border px-3.5 py-2 font-bold uppercase tracking-wider"
+          style="background:var(--accent);border-color:var(--accent);color:#fff"
+        >
+          Open BTU Sizing Panel →
+        </a>
+        <a
+          href="/compare/"
+          class="spring-press inline-flex items-center gap-1.5 border px-3.5 py-2 font-bold uppercase tracking-wider"
+          style="background:var(--surface-alt);border-color:var(--border-strong);color:var(--ink)"
+        >
+          Compare 10 Verified Units →
+        </a>
+      </div>
+    </section>
+  </article>
+
+  <script>
+    import { safeCopyText } from '@mf/core/client/checkout';
+
+    const copyBtn = document.getElementById('copy-contact-email-btn') as HTMLButtonElement | null;
+    const copyLabel = document.getElementById('copy-contact-email-label');
+
+    if (copyBtn && copyLabel) {
+      copyBtn.addEventListener('click', async () => {
+        const email = copyBtn.getAttribute('data-email') || 'dl@ductlesssizer.com';
+        const ok = await safeCopyText(email);
+        copyLabel.textContent = ok ? 'Copied dl@ductlesssizer.com' : email;
+        setTimeout(() => {
+          copyLabel.textContent = 'Copy Email Address';
+        }, 2200);
+      });
+    }
+  </script>
+</BaseLayout>

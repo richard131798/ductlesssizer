@@ -1,0 +1,1046 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MicroFeedbackBar from '../components/MicroFeedbackBar.astro';
+import { SITE } from '../config/site';
+import { MINISPLITS } from '../data/minisplits';
+import { COMPARISONS } from '../data/comparisons';
+import { BTU_PROOFS } from '../data/btu-proofs';
+import { calculateMiniSplitLoad } from '../lib/btu-engine';
+
+const initial = calculateMiniSplitLoad({
+  sqft: 800,
+  ceilingFt: 8,
+  climateZone: '3-4',
+  insulation: 'avg',
+  sunExposure: 'normal',
+  zones: 1,
+  kwhRate: 0.17,
+});
+
+const homeFaqs = [
+  {
+    q: 'How many BTU per square foot does a ductless mini-split require?',
+    a: 'ACCA Manual J loads range from 16 BTU/sq ft in tight spray-foam homes up to 34+ BTU/sq ft in sub-zero Zone 6–7 winters or uninsulated garages. Always calculate both summer cooling and winter heating loads and size to the larger peak.',
+  },
+  {
+    q: 'When should I choose a 208/230V mini-split over a 115V unit?',
+    a: 'Use 115V only for single-zone 9k–12k rooms under 550 sq ft in IECC Zone 1–4. Step up to 208/230V for any 18k–36k unit, multi-zone condenser, or cold-climate Hyper-Heat system rated to -15°F or -22°F.',
+  },
+  {
+    q: 'What happens if I oversize my mini-split BTU capacity?',
+    a: 'An oversized unit satisfies the thermostat too fast in humid summer weather, causing short-cycling that leaves indoor relative humidity above 60% and wastes electricity.',
+  },
+  {
+    q: 'Do I need an EPA Section 608 technician to install a mini-split?',
+    a: 'Pro-vac flared copper units (Senville, Pioneer, Della, Mitsubishi, Daikin, Fujitsu) require nitrogen pressure testing and a sub-500-micron vacuum pull by a certified technician. Only factory-sealed pre-charged Quick-Connect units (MRCOOL DIY) allow homeowner line connection.',
+  },
+];
+
+const webAppLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: `${SITE.name} Mini-Split BTU & SEER2 Sizer`,
+  url: `${SITE.url}/`,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any (Browser-Local)',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description: SITE.description,
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` }],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: homeFaqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title="Mini-Split BTU Calculator & SEER2 Sizer | DuctlessSizer"
+  description="Calculate exact ACCA Manual J mini-split BTU capacity, -22°F cold-climate floor, 115V/230V breaker, and 5-year SEER2 kWh cost across 10 verified 2026 units."
+  jsonLd={[webAppLd, breadcrumbLd, faqLd]}
+  hideNextSteps={true}
+>
+  <!-- TOPOLOGY E: TACTILE INDUSTRIAL HVAC INSTRUMENT PANEL -->
+  <section class="mx-auto max-w-7xl px-3.5 sm:px-6 pt-4 pb-8 space-y-4">
+    <!-- Instrument Title Strip + 3 Popular Room Deep-Link Chips -->
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b pb-3" style="border-color:var(--border)">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em]" style="color:var(--muted)">
+          <span class="px-1.5 py-0.5 font-bold" style="background:var(--accent);color:#FFFFFF">MANUAL J ENGINE</span>
+          <span>BTU &amp; SEER2 Specs Verified: Dec 2026 · Independent Editorial — Zero Brand Sponsorship</span>
+        </div>
+        <h1 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-tight" style="color:var(--ink)">
+          Ductless Mini-Split BTU &amp; SEER2 Sizer
+        </h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5" data-track-sec="popular_presets">
+        <span class="font-mono text-[10px] uppercase tracking-wider mr-1" style="color:var(--muted)">Presets:</span>
+        <a
+          href="/?sqft=450&zone=5&insul=poor"
+          data-preset-chip
+          data-sqft="450"
+          data-zone="5"
+          data-insul="poor"
+          data-zones="1"
+          data-ceil="9"
+          data-sun="normal"
+          class="spring-press border px-2.5 py-1 font-mono text-[11px] font-semibold transition"
+          style="background:var(--surface);border-color:var(--border-strong);color:var(--ink)"
+        >
+          450 sq ft Cold Garage
+        </a>
+        <a
+          href="/?sqft=800&zone=3&insul=avg"
+          data-preset-chip
+          data-sqft="800"
+          data-zone="3-4"
+          data-insul="avg"
+          data-zones="1"
+          data-ceil="8"
+          data-sun="normal"
+          class="spring-press border px-2.5 py-1 font-mono text-[11px] font-semibold transition"
+          style="background:var(--surface);border-color:var(--border-strong);color:var(--ink)"
+        >
+          800 sq ft Mixed Living
+        </a>
+        <a
+          href="/?sqft=1400&zone=6&zones=2"
+          data-preset-chip
+          data-sqft="1400"
+          data-zone="6-7"
+          data-insul="avg"
+          data-zones="2"
+          data-ceil="8"
+          data-sun="normal"
+          class="spring-press border px-2.5 py-1 font-mono text-[11px] font-semibold transition"
+          style="background:var(--surface);border-color:var(--border-strong);color:var(--ink)"
+        >
+          1,400 sq ft 2-Zone Sub-Zero
+        </a>
+      </div>
+    </div>
+
+    <!-- ABOVE-THE-FOLD ANSWER-FIRST QUICK VERDICT LCD STRIP -->
+    <div class="panel-chassis p-3.5 sm:p-4" data-track-sec="quick_verdict">
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 items-stretch">
+        <div class="lcd-well p-3 flex flex-col justify-between">
+          <span class="font-mono text-[10px] uppercase tracking-[0.14em]" style="color:var(--muted)">Recommended Size</span>
+          <div id="lcd-nominal" class="font-mono text-2xl sm:text-3xl font-bold tabular-nums mt-1" style="color:var(--accent)">
+            {(initial.nominalClass / 1000).toFixed(0)},000 BTU
+          </div>
+          <span id="lcd-tonnage" class="font-mono text-[11px]" style="color:var(--muted)">{initial.tonnage} · {initial.perHeadLayout}</span>
+        </div>
+
+        <div class="lcd-well p-3 flex flex-col justify-between">
+          <span class="font-mono text-[10px] uppercase tracking-[0.14em]" style="color:var(--muted)">Manual J Peak Load</span>
+          <div id="lcd-loads" class="font-mono text-sm sm:text-base font-bold tabular-nums mt-1" style="color:var(--ink)">
+            Cool {initial.coolingBtu.toLocaleString()} · Heat {initial.heatingBtu.toLocaleString()}
+          </div>
+          <span id="lcd-floor" class="font-mono text-[11px]" style="color:var(--crimson)">Min Ambient Floor: {initial.lowAmbientFloorF}°F</span>
+        </div>
+
+        <div class="lcd-well p-3 flex flex-col justify-between">
+          <span class="font-mono text-[10px] uppercase tracking-[0.14em]" style="color:var(--muted)">Electrical Circuit</span>
+          <div id="lcd-voltage" class="font-mono text-sm sm:text-base font-bold tabular-nums mt-1" style="color:var(--ink)">
+            {initial.recommendedVoltage}
+          </div>
+          <span id="lcd-breaker" class="font-mono text-[11px]" style="color:var(--muted)">{initial.breakerSpec}</span>
+        </div>
+
+        <div class="lcd-well p-3 flex flex-col justify-between">
+          <span class="font-mono text-[10px] uppercase tracking-[0.14em]" style="color:var(--muted)">5-Yr SEER2 Cost</span>
+          <div id="lcd-cost5" class="font-mono text-xl sm:text-2xl font-bold tabular-nums mt-1" style="color:var(--lcd-green)">
+            ${initial.fiveYearCostUsd.toLocaleString()}
+          </div>
+          <span id="lcd-save5" class="font-mono text-[11px]" style="color:var(--muted)">Saves ${initial.fiveYearSavingsUsd.toLocaleString()} vs 14 SEER2</span>
+        </div>
+
+        <div class="col-span-2 lg:col-span-1 panel-chassis-elevated p-3 flex flex-col justify-between gap-2">
+          <div>
+            <span class="font-mono text-[10px] uppercase tracking-[0.14em]" style="color:var(--accent)">Top 2026 Match</span>
+            <div id="lcd-match-name" class="font-display text-sm font-bold leading-tight mt-0.5" style="color:var(--ink)">
+              {initial.topMatch.name}
+            </div>
+            <div id="lcd-match-specs" class="font-mono text-[10px] mt-0.5" style="color:var(--muted)">
+              {initial.topMatch.seer2} SEER2 · {initial.topMatch.minHeatTempF}°F · {initial.topMatch.voltage}
+            </div>
+          </div>
+          <a
+            id="lcd-match-cta"
+            href={`/api/go?p=${initial.topMatch.affiliateSlug}&pos=verdict_top`}
+            target="_blank"
+            rel="sponsored nofollow noopener"
+            class="ui-btn-primary block text-center px-3 py-2 text-[11px]"
+          >
+            Check Unit Specs →
+          </a>
+        </div>
+      </div>
+
+      <div id="lcd-warning-banner" class="hidden mt-3 border-l-4 px-3 py-2 font-mono text-xs" style="background:var(--surface-alt);border-color:var(--crimson);color:var(--ink)"></div>
+    </div>
+
+    <!-- SPLIT INDUSTRIAL INSTRUMENT DECK: CONTROLS (LEFT) + REACTIVE SVG BLUEPRINT (RIGHT) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+      <!-- LEFT CHASSIS: TACTILE HARDWARE CONTROLS -->
+      <div class="lg:col-span-5 panel-chassis p-4 sm:p-5 flex flex-col justify-between gap-4" data-track-sec="btu_controls">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b pb-2" style="border-color:var(--border)">
+            <span class="font-mono text-xs font-bold uppercase tracking-[0.14em]" style="color:var(--ink)">01 // Envelope &amp; Load Inputs</span>
+            <span class="font-mono text-[10px] uppercase" style="color:var(--muted)">LIVE MANUAL J</span>
+          </div>
+
+          <!-- 1. Conditioned Area -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between font-mono text-xs">
+              <label for="in-sqft" class="uppercase tracking-wider font-semibold" style="color:var(--body)">Conditioned Area</label>
+              <span id="val-sqft" class="lcd-well px-2 py-0.5 font-bold tabular-nums" style="color:var(--ink)">800 sq ft</span>
+            </div>
+            <input id="in-sqft" name="sqft" type="range" min="150" max="2500" step="25" value="800" class="hvac-slider" />
+            <div class="flex justify-between font-mono text-[10px]" style="color:var(--muted)">
+              <span>150 sq ft</span><span>1,200 sq ft</span><span>2,500 sq ft</span>
+            </div>
+          </div>
+
+          <!-- 2. Ceiling Height -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between font-mono text-xs">
+              <label for="in-ceil" class="uppercase tracking-wider font-semibold" style="color:var(--body)">Ceiling Height</label>
+              <span id="val-ceil" class="lcd-well px-2 py-0.5 font-bold tabular-nums" style="color:var(--ink)">8 ft</span>
+            </div>
+            <input id="in-ceil" name="ceilingFt" type="range" min="8" max="14" step="1" value="8" class="hvac-slider" />
+            <div class="flex justify-between font-mono text-[10px]" style="color:var(--muted)">
+              <span>8 ft Std</span><span>10 ft Shop</span><span>14 ft Vaulted</span>
+            </div>
+          </div>
+
+          <!-- 3. IECC Climate Zone -->
+          <div class="space-y-1.5">
+            <span class="block font-mono text-xs uppercase tracking-wider font-semibold" style="color:var(--body)">IECC Climate Zone</span>
+            <div class="seg-switch w-full" role="group" aria-label="IECC Climate Zone" data-seg="climateZone">
+              <button type="button" class="seg-btn" data-val="1-2" aria-pressed="false">Z1–2<br/><span class="text-[9px] opacity-80">Hot-Humid</span></button>
+              <button type="button" class="seg-btn is-active" data-val="3-4" aria-pressed="true">Z3–4<br/><span class="text-[9px] opacity-80">Mixed</span></button>
+              <button type="button" class="seg-btn" data-val="5" aria-pressed="false">Z5<br/><span class="text-[9px] opacity-80">Cold</span></button>
+              <button type="button" class="seg-btn" data-val="6-7" aria-pressed="false">Z6–7<br/><span class="text-[9px] opacity-80">Sub-Zero</span></button>
+            </div>
+          </div>
+
+          <!-- 4. Insulation Quality -->
+          <div class="space-y-1.5">
+            <span class="block font-mono text-xs uppercase tracking-wider font-semibold" style="color:var(--body)">Insulation Quality</span>
+            <div class="seg-switch w-full" role="group" aria-label="Insulation Quality" data-seg="insulation">
+              <button type="button" class="seg-btn" data-val="poor" aria-pressed="false">Poor / Garage</button>
+              <button type="button" class="seg-btn is-active" data-val="avg" aria-pressed="true">Average 1980s</button>
+              <button type="button" class="seg-btn" data-val="tight" aria-pressed="false">Tight Spray-Foam</button>
+            </div>
+          </div>
+
+          <!-- 5. Sun Exposure / West-Facing Glass -->
+          <div class="space-y-1.5">
+            <span class="block font-mono text-xs uppercase tracking-wider font-semibold" style="color:var(--body)">Sun Exposure / West Glass</span>
+            <div class="seg-switch w-full" role="group" aria-label="Sun Exposure" data-seg="sunExposure">
+              <button type="button" class="seg-btn" data-val="shaded" aria-pressed="false">Shaded</button>
+              <button type="button" class="seg-btn is-active" data-val="normal" aria-pressed="true">Normal</button>
+              <button type="button" class="seg-btn" data-val="high" aria-pressed="false">High Solar Gain</button>
+            </div>
+          </div>
+
+          <!-- 6. Indoor Zones (1-4 Heads) -->
+          <div class="space-y-1.5">
+            <span class="block font-mono text-xs uppercase tracking-wider font-semibold" style="color:var(--body)">Indoor Wall Heads (Zones)</span>
+            <div class="seg-switch w-full" role="group" aria-label="Indoor Zones" data-seg="zones">
+              <button type="button" class="seg-btn is-active" data-val="1" aria-pressed="true">1 Single</button>
+              <button type="button" class="seg-btn" data-val="2" aria-pressed="false">2 Multi</button>
+              <button type="button" class="seg-btn" data-val="3" aria-pressed="false">3 Multi</button>
+              <button type="button" class="seg-btn" data-val="4" aria-pressed="false">4 Multi</button>
+            </div>
+          </div>
+
+          <!-- 7. Electricity Rate -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between font-mono text-xs">
+              <label for="in-kwh" class="uppercase tracking-wider font-semibold" style="color:var(--body)">Electricity Rate</label>
+              <span id="val-kwh" class="lcd-well px-2 py-0.5 font-bold tabular-nums" style="color:var(--ink)">$0.17 / kWh</span>
+            </div>
+            <input id="in-kwh" name="kwhRate" type="range" min="0.10" max="0.45" step="0.01" value="0.17" class="hvac-slider" />
+            <div class="flex justify-between font-mono text-[10px]" style="color:var(--muted)">
+              <span>$0.10/kWh</span><span>$0.25/kWh</span><span>$0.45/kWh</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT CHASSIS: TRUE REACTIVE SVG THERMAL LOAD & REFRIGERANT LINE BLUEPRINT -->
+      <div class="lg:col-span-7 panel-chassis p-4 sm:p-5 flex flex-col justify-between gap-4" data-track-sec="svg_blueprint">
+        <div class="flex items-center justify-between border-b pb-2" style="border-color:var(--border)">
+          <span class="font-mono text-xs font-bold uppercase tracking-[0.14em]" style="color:var(--ink)">02 // Thermal Load &amp; Refrigerant Blueprint</span>
+          <span id="bp-status-badge" class="font-mono text-[10px] font-bold uppercase px-2 py-0.5" style="background:var(--surface-alt);color:var(--accent);border:1px solid var(--border-strong)">
+            1-ZONE · 208/230V
+          </span>
+        </div>
+
+        <div class="lcd-well p-2 sm:p-3 overflow-hidden">
+          <svg
+            id="hvac-blueprint-svg"
+            viewBox="0 0 680 390"
+            class="w-full h-auto block select-none"
+            role="img"
+            aria-label="Interactive mini-split thermal load envelope, outdoor condenser, indoor wall heads, BTU gauge, and 5-year SEER2 cost blueprint"
+          >
+            <defs>
+              <pattern id="bp-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="currentColor" stroke-opacity="0.07" stroke-width="1" />
+              </pattern>
+              <pattern id="insul-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <line x1="0" y1="0" x2="0" y2="8" stroke="#0066B1" stroke-width="2" stroke-opacity="0.45" />
+              </pattern>
+            </defs>
+
+            <!-- Engineering Grid Floor -->
+            <rect x="0" y="0" width="680" height="390" fill="url(#bp-grid)" />
+
+            <!-- SOLAR GAIN ARROWS (Dynamic count & stroke by sunExposure) -->
+            <g id="svg-solar-group">
+              <text x="275" y="22" fill="#E2231A" font-family="monospace" font-size="10" font-weight="700" id="svg-solar-label">SOLAR GAIN: NORMAL</text>
+              <g id="solar-arrow-1" stroke="#F59E0B" stroke-width="2" fill="none">
+                <line x1="290" y1="30" x2="314" y2="54" />
+                <polyline points="306,54 314,54 314,46" />
+              </g>
+              <g id="solar-arrow-2" stroke="#F59E0B" stroke-width="2" fill="none">
+                <line x1="340" y1="30" x2="364" y2="54" />
+                <polyline points="356,54 364,54 364,46" />
+              </g>
+              <g id="solar-arrow-3" stroke="#E2231A" stroke-width="2.5" fill="none" opacity="0">
+                <line x1="390" y1="30" x2="414" y2="54" />
+                <polyline points="406,54 414,54 414,46" />
+              </g>
+              <g id="solar-arrow-4" stroke="#E2231A" stroke-width="2.5" fill="none" opacity="0">
+                <line x1="440" y1="30" x2="464" y2="54" />
+                <polyline points="456,54 464,54 464,46" />
+              </g>
+            </g>
+
+            <!-- OUTDOOR CONDENSER UNIT (Left Exterior) -->
+            <g id="svg-condenser">
+              <text x="22" y="88" fill="currentColor" opacity="0.65" font-family="monospace" font-size="10" font-weight="700">OUTDOOR CONDENSER</text>
+              <rect x="22" y="98" width="114" height="124" fill="var(--surface)" stroke="currentColor" stroke-width="2" />
+              <circle cx="79" cy="154" r="36" fill="var(--surface-alt)" stroke="#0066B1" stroke-width="2.5" />
+              <circle cx="79" cy="154" r="10" fill="#0066B1" />
+              <line x1="79" y1="118" x2="79" y2="190" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.5" />
+              <line x1="43" y1="154" x2="115" y2="154" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.5" />
+              <!-- Ambient Temperature Floor Pill -->
+              <rect id="svg-ambient-box" x="22" y="228" width="114" height="24" fill="#0066B1" />
+              <text id="svg-ambient-text" x="79" y="244" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-size="11" font-weight="700">FLOOR: 5°F</text>
+            </g>
+
+            <!-- CONDITIONED ROOM ENVELOPE (Dynamic Roof Height + Insulation Wall Thickness) -->
+            <g id="svg-room-envelope">
+              <!-- Outer thermal shell -->
+              <rect id="svg-room-outer" x="210" y="76" width="448" height="168" fill="url(#insul-hatch)" stroke="#0066B1" stroke-width="2" />
+              <!-- Inner room cavity -->
+              <rect id="svg-room-inner" x="220" y="86" width="428" height="148" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.35" stroke-width="1" />
+              <!-- Ceiling height dimension marker -->
+              <line id="svg-ceil-line" x1="196" y1="86" x2="196" y2="234" stroke="currentColor" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="3,2" />
+              <text id="svg-ceil-text" x="190" y="164" text-anchor="end" fill="currentColor" opacity="0.8" font-family="monospace" font-size="10" font-weight="700">8 FT</text>
+              <!-- Envelope Spec Label -->
+              <text id="svg-env-label" x="434" y="226" text-anchor="middle" fill="currentColor" opacity="0.65" font-family="monospace" font-size="10">
+                800 SQ FT · AVERAGE ENVELOPE · ZONE 3-4
+              </text>
+            </g>
+
+            <!-- REFRIGERANT COPPER LINE-SET MANIFOLD (Dynamically updates for 1–4 heads) -->
+            <g id="svg-lineset" fill="none" stroke-width="3">
+              <!-- Main trunk from condenser through wall sleeve -->
+              <path d="M136 146 H226" stroke="#0066B1" />
+              <path d="M136 156 H226" stroke="#E2231A" />
+              <!-- Branch to Head 1 (always visible) -->
+              <path id="line-h1" d="M226 146 V114 H244" stroke="#0066B1" />
+              <!-- Branch to Head 2 -->
+              <path id="line-h2" d="M226 146 V100 H348 V114" stroke="#1C69D4" opacity="0" />
+              <!-- Branch to Head 3 -->
+              <path id="line-h3" d="M226 156 V100 H452 V114" stroke="#E2231A" opacity="0" />
+              <!-- Branch to Head 4 -->
+              <path id="line-h4" d="M226 156 V100 H556 V114" stroke="#E2231A" opacity="0" />
+            </g>
+
+            <!-- INDOOR WALL HEADS (1 to 4 Active Zones) -->
+            <g id="svg-head-1">
+              <rect x="244" y="100" width="84" height="32" fill="var(--surface-alt)" stroke="#0066B1" stroke-width="2" />
+              <line x1="252" y1="122" x2="320" y2="122" stroke="#0066B1" stroke-width="2.5" />
+              <text x="286" y="114" text-anchor="middle" fill="currentColor" font-family="monospace" font-size="9" font-weight="700">HEAD 1</text>
+              <path d="M266 138 L260 154 M286 138 L286 156 M306 138 L312 154" stroke="#0066B1" stroke-width="1.5" stroke-dasharray="3,2" />
+            </g>
+            <g id="svg-head-2" opacity="0">
+              <rect x="348" y="100" width="84" height="32" fill="var(--surface-alt)" stroke="#1C69D4" stroke-width="2" />
+              <line x1="356" y1="122" x2="424" y2="122" stroke="#1C69D4" stroke-width="2.5" />
+              <text x="390" y="114" text-anchor="middle" fill="currentColor" font-family="monospace" font-size="9" font-weight="700">HEAD 2</text>
+              <path d="M370 138 L364 154 M390 138 L390 156 M410 138 L416 154" stroke="#1C69D4" stroke-width="1.5" stroke-dasharray="3,2" />
+            </g>
+            <g id="svg-head-3" opacity="0">
+              <rect x="452" y="100" width="84" height="32" fill="var(--surface-alt)" stroke="#E2231A" stroke-width="2" />
+              <line x1="460" y1="122" x2="528" y2="122" stroke="#E2231A" stroke-width="2.5" />
+              <text x="494" y="114" text-anchor="middle" fill="currentColor" font-family="monospace" font-size="9" font-weight="700">HEAD 3</text>
+              <path d="M474 138 L468 154 M494 138 L494 156 M514 138 L520 154" stroke="#E2231A" stroke-width="1.5" stroke-dasharray="3,2" />
+            </g>
+            <g id="svg-head-4" opacity="0">
+              <rect x="556" y="100" width="84" height="32" fill="var(--surface-alt)" stroke="#E2231A" stroke-width="2" />
+              <line x1="564" y1="122" x2="632" y2="122" stroke="#E2231A" stroke-width="2.5" />
+              <text x="598" y="114" text-anchor="middle" fill="currentColor" font-family="monospace" font-size="9" font-weight="700">HEAD 4</text>
+              <path d="M578 138 L572 154 M598 138 L598 156 M618 138 L624 154" stroke="#E2231A" stroke-width="1.5" stroke-dasharray="3,2" />
+            </g>
+
+            <!-- BOTTOM TELEMETRY BAND: BTU CAPACITY GAUGE (LEFT) + 5-YEAR SEER2 COST BAR (RIGHT) -->
+            <g id="svg-btu-gauge">
+              <text x="22" y="280" fill="currentColor" opacity="0.7" font-family="monospace" font-size="10" font-weight="700">BTU CAPACITY TIER GAUGE (9K – 36K)</text>
+              <rect id="tier-9k" x="22" y="290" width="56" height="22" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.25" />
+              <rect id="tier-12k" x="82" y="290" width="56" height="22" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.25" />
+              <rect id="tier-18k" x="142" y="290" width="56" height="22" fill="#0066B1" stroke="#1C69D4" />
+              <rect id="tier-24k" x="202" y="290" width="56" height="22" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.25" />
+              <rect id="tier-36k" x="262" y="290" width="56" height="22" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.25" />
+              <text x="50" y="305" text-anchor="middle" fill="currentColor" font-family="monospace" font-size="10" font-weight="700">9K</text>
+              <text x="110" y="305" text-anchor="middle" fill="currentColor" font-family="monospace" font-size="10" font-weight="700">12K</text>
+              <text x="170" y="305" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-size="10" font-weight="700" id="tier-18k-txt">18K</text>
+              <text x="230" y="305" text-anchor="middle" fill="currentColor" font-family="monospace" font-size="10" font-weight="700">24K</text>
+              <text x="290" y="305" text-anchor="middle" fill="currentColor" font-family="monospace" font-size="10" font-weight="700">36K</text>
+              <text id="svg-design-readout" x="22" y="334" fill="currentColor" opacity="0.8" font-family="monospace" font-size="11" font-weight="700">
+                DESIGN PEAK: 17,600 BTU/HR (1.5 TON)
+              </text>
+            </g>
+
+            <g id="svg-cost-bars">
+              <text x="352" y="280" fill="currentColor" opacity="0.7" font-family="monospace" font-size="10" font-weight="700">5-YR ELECTRICITY: MATCHED SEER2 VS 14 SEER2</text>
+              <!-- Matched Inverter Bar -->
+              <rect x="352" y="290" width="306" height="16" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.2" />
+              <rect id="svg-bar-matched" x="352" y="290" width="198" height="16" fill="#0066B1" />
+              <text id="svg-bar-matched-txt" x="358" y="302" fill="#FFFFFF" font-family="monospace" font-size="10" font-weight="700">MATCHED: $2,140</text>
+              <!-- 14 SEER2 Baseline Bar -->
+              <rect x="352" y="312" width="306" height="16" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.2" />
+              <rect id="svg-bar-base" x="352" y="312" width="286" height="16" fill="#E2231A" opacity="0.85" />
+              <text id="svg-bar-base-txt" x="358" y="324" fill="#FFFFFF" font-family="monospace" font-size="10" font-weight="700">14 SEER2 BASE: $3,010</text>
+              <text id="svg-savings-txt" x="352" y="346" fill="#22C55E" font-family="monospace" font-size="11" font-weight="700">
+                5-YR SAVINGS: $870 · 2,520 KWH/YR
+              </text>
+            </g>
+
+            <!-- Watermark-Free Blueprint Footer Line -->
+            <line x1="22" y1="364" x2="658" y2="364" stroke="currentColor" stroke-opacity="0.18" />
+            <text x="22" y="380" fill="currentColor" opacity="0.55" font-family="monospace" font-size="10">DUCTLESSSIZER.COM // ACCA MANUAL J SPEC BLUEPRINT</text>
+            <text id="svg-top-model-footer" x="658" y="380" text-anchor="end" fill="#0066B1" font-family="monospace" font-size="10" font-weight="700">MATCH: MRCOOL DIY 4TH GEN 18K</text>
+          </svg>
+        </div>
+
+        <!-- ACTION TOOLBAR: SPEC COPY, 1200x630 PNG CARD, WEB SHARE, EMBED -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" data-track-sec="export_toolbar">
+          <button id="btn-copy-spec" type="button" class="ui-btn-primary spring-press px-3 py-2.5 text-[11px] cursor-pointer">
+            Copy Spec Sheet
+          </button>
+          <button id="btn-download-png" type="button" class="ui-btn-outline spring-press px-3 py-2.5 text-[11px] cursor-pointer">
+            1200×630 PNG
+          </button>
+          <button id="btn-share-result" type="button" class="ui-btn-outline spring-press px-3 py-2.5 text-[11px] cursor-pointer">
+            Share Result
+          </button>
+          <button id="btn-copy-embed" type="button" class="ui-btn-outline spring-press px-3 py-2.5 text-[11px] cursor-pointer">
+            &lt;&gt; Embed
+          </button>
+        </div>
+        <p id="action-status" class="hidden font-mono text-xs" style="color:var(--lcd-green)" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CANONICAL 10-MODEL 2026 MINI-SPLIT REFERENCE MATRIX -->
+  <section class="mx-auto max-w-7xl px-3.5 sm:px-6 py-8 border-t space-y-4 embed-hide" style="border-color:var(--border)" data-track-sec="model_matrix">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div>
+        <span class="font-mono text-[10px] uppercase tracking-[0.14em]" style="color:var(--accent)">Canonical 2026 Database · 10 Verified Units</span>
+        <h2 class="font-display text-xl sm:text-2xl font-bold uppercase tracking-tight mt-0.5" style="color:var(--ink)">
+          2026 Ductless Mini-Split Spec Matrix
+        </h2>
+      </div>
+      <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filter mini-split catalog">
+        <button type="button" data-cat-filter="all" class="seg-btn is-active border px-3 py-1.5" style="border-color:var(--border-strong)">All (10)</button>
+        <button type="button" data-cat-filter="115v" class="seg-btn border px-3 py-1.5" style="border-color:var(--border-strong)">115V</button>
+        <button type="button" data-cat-filter="230v" class="seg-btn border px-3 py-1.5" style="border-color:var(--border-strong)">208/230V</button>
+        <button type="button" data-cat-filter="diy" class="seg-btn border px-3 py-1.5" style="border-color:var(--border-strong)">DIY Pre-Charged</button>
+        <button type="button" data-cat-filter="cold" class="seg-btn border px-3 py-1.5" style="border-color:var(--border-strong)">Cold Climate (-15°F+)</button>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto panel-chassis">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead>
+          <tr class="font-mono text-[10px] uppercase tracking-wider border-b" style="background:var(--surface-alt);border-color:var(--border);color:var(--muted)">
+            <th class="p-3">Model (2026 Verified)</th>
+            <th class="p-3">BTU Cool / Heat</th>
+            <th class="p-3">SEER2 / HSPF2</th>
+            <th class="p-3">Min Heat °F</th>
+            <th class="p-3">Voltage / Breaker</th>
+            <th class="p-3">Install Type</th>
+            <th class="p-3">Indoor dBA</th>
+            <th class="p-3 text-right">Check</th>
+          </tr>
+        </thead>
+        <tbody id="catalog-tbody" class="divide-y" style="border-color:var(--border)">
+          {MINISPLITS.map((u) => (
+            <tr
+              class="transition hover:opacity-95"
+              data-unit-row
+              data-voltage={u.voltage === '115V' ? '115v' : '230v'}
+              data-diy={u.installType === 'DIY Pre-Charged' ? 'diy' : 'pro'}
+              data-cold={u.coldClimateCertified ? 'cold' : 'std'}
+              style="border-color:var(--border)"
+            >
+              <td class="p-3">
+                <div class="font-display font-bold text-sm" style="color:var(--ink)">{u.name}</div>
+                <div class="text-[11px] mt-0.5" style="color:var(--muted)">{u.msrpTier}</div>
+              </td>
+              <td class="p-3 font-mono tabular-nums font-semibold" style="color:var(--ink)">
+                {(u.btuCooling / 1000).toFixed(0)}k / {(u.btuHeating / 1000).toFixed(1).replace('.0', '')}k
+              </td>
+              <td class="p-3 font-mono tabular-nums">
+                <span class="font-bold" style="color:var(--accent)">{u.seer2}</span> / <span style="color:var(--body)">{u.hspf2}</span>
+              </td>
+              <td class="p-3 font-mono tabular-nums font-bold" style={`color:${u.minHeatTempF <= -15 ? 'var(--crimson)' : 'var(--ink)'}`}>
+                {u.minHeatTempF}°F
+              </td>
+              <td class="p-3 font-mono tabular-nums" style="color:var(--body)">
+                {u.voltage} ({u.breakerAmps}A)
+              </td>
+              <td class="p-3 font-mono text-[11px]" style="color:var(--body)">{u.installType}</td>
+              <td class="p-3 font-mono tabular-nums" style="color:var(--muted)">{u.indoorDba} dBA</td>
+              <td class="p-3 text-right">
+                <a
+                  href={`/api/go?p=${u.affiliateSlug}&pos=matrix_${u.id}`}
+                  target="_blank"
+                  rel="sponsored nofollow noopener"
+                  class="ui-btn-outline inline-block px-2.5 py-1 text-[10px] whitespace-nowrap"
+                >
+                  View →
+                </a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="font-mono text-[11px]" style="color:var(--muted)">
+      FTC Disclosure: Outbound links via /api/go are Amazon Associates affiliate links (tag=fieldspec-20). We never hardcode live retailer prices and accept zero brand sponsorships.
+    </p>
+  </section>
+
+  <!-- PROGRAMMATIC HUB PREVIEWS: 12 COMPARISONS + 10 BTU PROOFS -->
+  <section class="mx-auto max-w-7xl px-3.5 sm:px-6 py-8 border-t space-y-6 embed-hide" style="border-color:var(--border)" data-track-sec="hub_links">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="panel-chassis p-5 space-y-3">
+        <div class="flex items-center justify-between border-b pb-2" style="border-color:var(--border)">
+          <h2 class="font-display text-lg font-bold uppercase tracking-tight" style="color:var(--ink)">Head-to-Head Matchups (12)</h2>
+          <a href="/compare/" class="font-mono text-xs font-bold uppercase" style="color:var(--accent)">View All →</a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {COMPARISONS.slice(0, 8).map((c) => (
+            <a href={`/compare/${c.slug}/`} class="lcd-well p-2.5 block hover:opacity-90 transition">
+              <div class="font-display text-xs font-bold leading-snug" style="color:var(--ink)">{c.title.replace(' (2026)', '').replace(' (2026 Specs)', '')}</div>
+              <div class="font-mono text-[10px] mt-1" style="color:var(--accent)">{c.winnerLabel.split(':')[1]?.trim() || 'See Verdict'} →</div>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div class="panel-chassis p-5 space-y-3">
+        <div class="flex items-center justify-between border-b pb-2" style="border-color:var(--border)">
+          <h2 class="font-display text-lg font-bold uppercase tracking-tight" style="color:var(--ink)">Room &amp; Climate BTU Proofs (10)</h2>
+          <a href="/btu/" class="font-mono text-xs font-bold uppercase" style="color:var(--accent)">View All →</a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {BTU_PROOFS.slice(0, 8).map((b) => (
+            <a href={`/btu/${b.slug}/`} class="lcd-well p-2.5 block hover:opacity-90 transition">
+              <div class="font-display text-xs font-bold leading-snug" style="color:var(--ink)">{b.title.replace(' (2026 Proof)', '').replace(' (2026)', '')}</div>
+              <div class="font-mono text-[10px] mt-1" style="color:var(--muted)">{b.sqft.toLocaleString()} sq ft · Zone {b.climateZone} · {b.zones}Z</div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- E-E-A-T STANDARDS, EPA 608 SAFETY & AUTHORITATIVE OUTBOUND REFERENCES -->
+  <section class="mx-auto max-w-7xl px-3.5 sm:px-6 py-8 border-t space-y-6 embed-hide" style="border-color:var(--border)" data-track-sec="eeat_standards">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <div class="lg:col-span-2 panel-chassis p-5 space-y-3">
+        <span class="font-mono text-[10px] uppercase tracking-[0.14em]" style="color:var(--accent)">Engineering Standards &amp; Verification</span>
+        <h2 class="font-display text-xl font-bold uppercase tracking-tight" style="color:var(--ink)">
+          ACCA Manual J Methodology &amp; Primary Industry Sources
+        </h2>
+        <p class="text-sm leading-relaxed" style="color:var(--body)">
+          DuctlessSizer models residential thermal envelopes using IECC climate zone design multipliers, ceiling volume ratios (8–14 ft), solar heat gain factors, and defrost recovery margins for sub-zero zones. Verify final AHRI matched coil numbers and federal/state efficiency rebates directly against these four authoritative engineering standards:
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 font-mono text-xs">
+          <a href="https://www.acca.org/standards/technical-manuals/manual-j" target="_blank" rel="noopener noreferrer" class="lcd-well p-3 flex items-center justify-between hover:opacity-90">
+            <span style="color:var(--ink)">ACCA Manual J Load Standard</span>
+            <span style="color:var(--accent)">↗</span>
+          </a>
+          <a href="https://www.energystar.gov/products/ductless_heating_cooling" target="_blank" rel="noopener noreferrer" class="lcd-well p-3 flex items-center justify-between hover:opacity-90">
+            <span style="color:var(--ink)">ENERGY STAR Ductless Heat Pumps</span>
+            <span style="color:var(--accent)">↗</span>
+          </a>
+          <a href="https://www.ahridirectory.org/" target="_blank" rel="noopener noreferrer" class="lcd-well p-3 flex items-center justify-between hover:opacity-90">
+            <span style="color:var(--ink)">AHRI Certified Directory</span>
+            <span style="color:var(--accent)">↗</span>
+          </a>
+          <a href="https://www.energy.gov/energysaver/ductless-mini-split-heat-pumps" target="_blank" rel="noopener noreferrer" class="lcd-well p-3 flex items-center justify-between hover:opacity-90">
+            <span style="color:var(--ink)">DOE Heat Pump Guide</span>
+            <span style="color:var(--accent)">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="panel-chassis p-5 border-l-4 space-y-2.5" style="border-left-color:var(--crimson)">
+        <span class="font-mono text-[10px] font-bold uppercase tracking-[0.14em]" style="color:var(--crimson)">EPA Section 608 &amp; NEC Electrical Notice</span>
+        <h3 class="font-display text-base font-bold uppercase" style="color:var(--ink)">When to Call a Licensed HVAC Pro or Electrician</h3>
+        <p class="text-xs leading-relaxed" style="color:var(--body)">
+          Under <strong>EPA Section 608</strong>, opening pressurized refrigerant lines or handling bulk R-410A, R-454B, or R-32 requires federal certification. Flared-copper units must pass a 400 PSI nitrogen pressure test and sub-500-micron vacuum decay check. Always hire a licensed electrician to pull dedicated 115V 20A or 208/230V 25A–40A NEC disconnect circuits and install an outdoor Type 1/2 inverter surge protector.
+        </p>
+        <div class="pt-1 flex flex-wrap gap-2">
+          <a href="/api/go?p=surgeprotector&pos=safety_callout" target="_blank" rel="sponsored nofollow noopener" class="ui-btn-outline px-3 py-1.5 text-[10px]">
+            Check 240V Surge Protectors →
+          </a>
+          <a href="/api/go?p=lineset&pos=safety_callout" target="_blank" rel="sponsored nofollow noopener" class="ui-btn-outline px-3 py-1.5 text-[10px]">
+            Line-Set &amp; Bracket Kits →
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- FAQ Section -->
+    <div class="panel-chassis p-5 space-y-4">
+      <h2 class="font-display text-lg font-bold uppercase tracking-tight" style="color:var(--ink)">Mini-Split Sizing FAQ</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {homeFaqs.map((f) => (
+          <div class="lcd-well p-4 space-y-1.5">
+            <h3 class="font-display text-sm font-bold" style="color:var(--ink)">{f.q}</h3>
+            <p class="text-xs leading-relaxed" style="color:var(--body)">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <MicroFeedbackBar label="mini-split BTU calculator" />
+  </section>
+
+  <script>
+    import { calculateMiniSplitLoad, type ClimateZone, type InsulationGrade, type SunExposure } from '../lib/btu-engine';
+    import { safeCopyText } from '../lib/checkout-client';
+    import { shareCanvasOrText } from '../lib/share-native';
+
+    const state: {
+      sqft: number;
+      ceilingFt: number;
+      climateZone: ClimateZone;
+      insulation: InsulationGrade;
+      sunExposure: SunExposure;
+      zones: number;
+      kwhRate: number;
+    } = {
+      sqft: 800,
+      ceilingFt: 8,
+      climateZone: '3-4',
+      insulation: 'avg',
+      sunExposure: 'normal',
+      zones: 1,
+      kwhRate: 0.17,
+    };
+
+    function parseZoneParam(raw: string | null): ClimateZone | null {
+      if (!raw) return null;
+      const v = raw.trim().toLowerCase();
+      if (v === '1' || v === '2' || v === '1-2') return '1-2';
+      if (v === '3' || v === '4' || v === '3-4') return '3-4';
+      if (v === '5') return '5';
+      if (v === '6' || v === '7' || v === '6-7') return '6-7';
+      return null;
+    }
+
+    function hydrateFromUrl() {
+      try {
+        const p = new URLSearchParams(location.search);
+        if (p.has('sqft')) state.sqft = Math.max(150, Math.min(2500, Number(p.get('sqft')) || 800));
+        if (p.has('ceil')) state.ceilingFt = Math.max(8, Math.min(14, Number(p.get('ceil')) || 8));
+        const z = parseZoneParam(p.get('zone'));
+        if (z) state.climateZone = z;
+        const ins = p.get('insul');
+        if (ins === 'poor' || ins === 'avg' || ins === 'tight') state.insulation = ins;
+        const sun = p.get('sun');
+        if (sun === 'shaded' || sun === 'normal' || sun === 'high') state.sunExposure = sun;
+        if (p.has('zones')) state.zones = Math.max(1, Math.min(4, Number(p.get('zones')) || 1));
+        if (p.has('kwh')) state.kwhRate = Math.max(0.10, Math.min(0.45, Number(p.get('kwh')) || 0.17));
+      } catch {}
+    }
+
+    const elSqft = document.getElementById('in-sqft') as HTMLInputElement | null;
+    const elCeil = document.getElementById('in-ceil') as HTMLInputElement | null;
+    const elKwh = document.getElementById('in-kwh') as HTMLInputElement | null;
+
+    function syncControlsUI() {
+      if (elSqft) elSqft.value = String(state.sqft);
+      if (elCeil) elCeil.value = String(state.ceilingFt);
+      if (elKwh) elKwh.value = state.kwhRate.toFixed(2);
+      const vSqft = document.getElementById('val-sqft');
+      const vCeil = document.getElementById('val-ceil');
+      const vKwh = document.getElementById('val-kwh');
+      if (vSqft) vSqft.textContent = `${state.sqft.toLocaleString()} sq ft`;
+      if (vCeil) vCeil.textContent = `${state.ceilingFt} ft`;
+      if (vKwh) vKwh.textContent = `$${state.kwhRate.toFixed(2)} / kWh`;
+
+      (['climateZone', 'insulation', 'sunExposure', 'zones'] as const).forEach((key) => {
+        const group = document.querySelector(`[data-seg="${key}"]`);
+        if (!group) return;
+        const curVal = String(state[key]);
+        group.querySelectorAll<HTMLButtonElement>('button[data-val]').forEach((btn) => {
+          const active = btn.dataset.val === curVal;
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          btn.classList.toggle('is-active', active);
+        });
+      });
+    }
+
+    function renderAll() {
+      const res = calculateMiniSplitLoad(state);
+      syncControlsUI();
+
+      // 1. Update Quick Verdict LCD Strip
+      const setTxt = (id: string, txt: string) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+      setTxt('lcd-nominal', `${(res.nominalClass / 1000).toFixed(0)},000 BTU`);
+      setTxt('lcd-tonnage', `${res.tonnage} · ${res.perHeadLayout}`);
+      setTxt('lcd-loads', `Cool ${res.coolingBtu.toLocaleString()} · Heat ${res.heatingBtu.toLocaleString()}`);
+      setTxt('lcd-floor', `Min Ambient Floor: ${res.lowAmbientFloorF}°F`);
+      setTxt('lcd-voltage', res.recommendedVoltage);
+      setTxt('lcd-breaker', res.breakerSpec);
+      setTxt('lcd-cost5', `$${res.fiveYearCostUsd.toLocaleString()}`);
+      setTxt('lcd-save5', `Saves $${res.fiveYearSavingsUsd.toLocaleString()} vs 14 SEER2`);
+      setTxt('lcd-match-name', res.topMatch.name);
+      setTxt('lcd-match-specs', `${res.topMatch.seer2} SEER2 · ${res.topMatch.minHeatTempF}°F · ${res.topMatch.voltage}`);
+
+      const cta = document.getElementById('lcd-match-cta') as HTMLAnchorElement | null;
+      if (cta) cta.href = `/api/go?p=${encodeURIComponent(res.topMatch.affiliateSlug)}&pos=verdict_top`;
+
+      const warnEl = document.getElementById('lcd-warning-banner');
+      if (warnEl) {
+        if (res.shortCycleWarning) {
+          warnEl.textContent = res.shortCycleWarning;
+          warnEl.classList.remove('hidden');
+        } else {
+          warnEl.classList.add('hidden');
+        }
+      }
+
+      setTxt('bp-status-badge', `${state.zones}-ZONE · ${res.recommendedVoltage.split(' ')[0]}`);
+
+      // 2. TRUE REACTIVE SVG GEOMETRY MUTATIONS
+      // Ceiling height physically raises/lowers the roof line (8ft -> y=86, 14ft -> y=56)
+      const ceilOffset = (state.ceilingFt - 8) * 5;
+      const wallThick = state.insulation === 'tight' ? 14 : state.insulation === 'avg' ? 9 : 4;
+      const outerY = 76 - ceilOffset;
+      const outerH = 168 + ceilOffset;
+      const roomOuter = document.getElementById('svg-room-outer');
+      const roomInner = document.getElementById('svg-room-inner');
+      const ceilLine = document.getElementById('svg-ceil-line');
+      if (roomOuter) {
+        roomOuter.setAttribute('y', String(outerY));
+        roomOuter.setAttribute('height', String(outerH));
+        roomOuter.setAttribute('stroke', state.insulation === 'poor' ? '#E2231A' : '#0066B1');
+        roomOuter.setAttribute('stroke-dasharray', state.insulation === 'poor' ? '6,4' : 'none');
+      }
+      if (roomInner) {
+        roomInner.setAttribute('x', String(210 + wallThick));
+        roomInner.setAttribute('y', String(outerY + wallThick));
+        roomInner.setAttribute('width', String(448 - wallThick * 2));
+        roomInner.setAttribute('height', String(outerH - wallThick * 2));
+      }
+      if (ceilLine) ceilLine.setAttribute('y1', String(outerY + wallThick));
+      setTxt('svg-ceil-text', `${state.ceilingFt} FT`);
+      setTxt(
+        'svg-env-label',
+        `${state.sqft.toLocaleString()} SQ FT · ${state.insulation.toUpperCase()} ENVELOPE · ZONE ${state.climateZone}`
+      );
+
+      // Solar gain arrows
+      const sunCount = state.sunExposure === 'shaded' ? 1 : state.sunExposure === 'normal' ? 2 : 4;
+      setTxt('svg-solar-label', `SOLAR GAIN: ${state.sunExposure.toUpperCase()}`);
+      for (let i = 1; i <= 4; i++) {
+        const arr = document.getElementById(`solar-arrow-${i}`);
+        if (arr) arr.setAttribute('opacity', i <= sunCount ? (state.sunExposure === 'shaded' ? '0.45' : '1') : '0');
+      }
+
+      // Indoor wall heads & refrigerant branch lines (1 to 4)
+      for (let i = 1; i <= 4; i++) {
+        const h = document.getElementById(`svg-head-${i}`);
+        const l = document.getElementById(`line-h${i}`);
+        if (h) h.setAttribute('opacity', i <= state.zones ? '1' : '0');
+        if (l) l.setAttribute('opacity', i <= state.zones ? '1' : '0');
+      }
+
+      // Low-ambient condenser badge
+      const ambBox = document.getElementById('svg-ambient-box');
+      if (ambBox) ambBox.setAttribute('fill', res.lowAmbientFloorF <= -13 ? '#E2231A' : '#0066B1');
+      setTxt('svg-ambient-text', `FLOOR: ${res.lowAmbientFloorF}°F`);
+
+      // BTU Capacity Tier Gauge highlight
+      const tiers = [9000, 12000, 18000, 24000, 36000];
+      tiers.forEach((t) => {
+        const rect = document.getElementById(`tier-${t / 1000}k`);
+        if (!rect) return;
+        const active = t === res.nominalClass;
+        rect.setAttribute('fill', active ? (t >= 24000 ? '#E2231A' : '#0066B1') : 'var(--surface)');
+        rect.setAttribute('stroke', active ? '#F5F7FA' : 'currentColor');
+        rect.setAttribute('stroke-opacity', active ? '1' : '0.25');
+      });
+      setTxt('svg-design-readout', `DESIGN PEAK: ${res.designBtu.toLocaleString()} BTU/HR (${res.tonnage.toUpperCase()})`);
+
+      // 5-Year SEER2 Cost Comparison Bars
+      const maxCost = Math.max(res.baselineFiveYearUsd, res.fiveYearCostUsd, 500);
+      const matchedW = Math.max(96, Math.round((res.fiveYearCostUsd / maxCost) * 296));
+      const baseW = Math.max(110, Math.round((res.baselineFiveYearUsd / maxCost) * 296));
+      document.getElementById('svg-bar-matched')?.setAttribute('width', String(matchedW));
+      document.getElementById('svg-bar-base')?.setAttribute('width', String(baseW));
+      setTxt('svg-bar-matched-txt', `MATCHED (${res.topMatch.seer2} SEER2): $${res.fiveYearCostUsd.toLocaleString()}`);
+      setTxt('svg-bar-base-txt', `14 SEER2 BASELINE: $${res.baselineFiveYearUsd.toLocaleString()}`);
+      setTxt(
+        'svg-savings-txt',
+        `5-YR SAVINGS: $${res.fiveYearSavingsUsd.toLocaleString()} · ${(res.annualCoolingKwh + res.annualHeatingKwh).toLocaleString()} KWH/YR`
+      );
+      setTxt('svg-top-model-footer', `MATCH: ${res.topMatch.shortName.toUpperCase()}`);
+    }
+
+    function buildSpecSheetText() {
+      const res = calculateMiniSplitLoad(state);
+      return [
+        `DUCTLESSSIZER — ACCA MANUAL J MINI-SPLIT SPEC SHEET`,
+        `URL: https://ductlesssizer.com/?sqft=${state.sqft}&ceil=${state.ceilingFt}&zone=${state.climateZone}&insul=${state.insulation}&sun=${state.sunExposure}&zones=${state.zones}&kwh=${state.kwhRate.toFixed(2)}`,
+        `----------------------------------------------------`,
+        `Room Envelope: ${state.sqft} sq ft | ${state.ceilingFt} ft ceiling | Zone ${state.climateZone} | ${state.insulation} insulation | ${state.sunExposure} sun`,
+        `Cooling Load: ${res.coolingBtu.toLocaleString()} BTU/hr | Heating Load: ${res.heatingBtu.toLocaleString()} BTU/hr`,
+        `Recommended Class: ${(res.nominalClass / 1000).toFixed(0)},000 BTU (${res.tonnage}) — ${res.perHeadLayout}`,
+        `Low-Ambient Floor Required: ${res.lowAmbientFloorF}°F (${res.coldClimateRequired ? 'Cold-Climate Hyper-Heat Required' : 'Standard Heat Pump OK'})`,
+        `Electrical Spec: ${res.breakerSpec}`,
+        `Top Matched 2026 Unit: ${res.topMatch.name} (${res.topMatch.seer2} SEER2 / ${res.topMatch.hspf2} HSPF2 / ${res.topMatch.minHeatTempF}°F / ${res.topMatch.installType})`,
+        `Estimated 5-Yr Electricity (@ $${state.kwhRate.toFixed(2)}/kWh): $${res.fiveYearCostUsd.toLocaleString()} (Saves $${res.fiveYearSavingsUsd.toLocaleString()} vs 14 SEER2)`,
+        `Commissioning Note: Pro-vac units require 400 PSI nitrogen test + sub-500-micron vacuum pull (EPA 608).`,
+      ].join('\n');
+    }
+
+    function renderSpecCardCanvas(): HTMLCanvasElement {
+      const res = calculateMiniSplitLoad(state);
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200;
+      canvas.height = 630;
+      const ctx = canvas.getContext('2d')!;
+
+      ctx.fillStyle = '#111317';
+      ctx.fillRect(0, 0, 1200, 630);
+      // M-tricolor top bar
+      ctx.fillStyle = '#0066B1';
+      ctx.fillRect(0, 0, 400, 10);
+      ctx.fillStyle = '#1C69D4';
+      ctx.fillRect(400, 0, 400, 10);
+      ctx.fillStyle = '#E2231A';
+      ctx.fillRect(800, 0, 400, 10);
+
+      // Grid lines
+      ctx.strokeStyle = '#1F242E';
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= 1200; x += 40) {
+        ctx.beginPath(); ctx.moveTo(x, 10); ctx.lineTo(x, 630); ctx.stroke();
+      }
+      for (let y = 40; y <= 630; y += 40) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1200, y); ctx.stroke();
+      }
+
+      ctx.fillStyle = '#9BA3B4';
+      ctx.font = '700 18px monospace';
+      ctx.fillText('ACCA MANUAL J MINI-SPLIT SPEC CARD // DEC 2026', 64, 72);
+
+      ctx.fillStyle = '#F5F7FA';
+      ctx.font = '700 54px sans-serif';
+      ctx.fillText(`${(res.nominalClass / 1000).toFixed(0)},000 BTU (${res.tonnage.toUpperCase()})`, 64, 148);
+
+      ctx.fillStyle = '#C9D0DC';
+      ctx.font = '400 24px sans-serif';
+      ctx.fillText(
+        `${state.sqft.toLocaleString()} sq ft · ${state.ceilingFt} ft ceiling · Zone ${state.climateZone} · ${state.insulation.toUpperCase()} · ${state.zones}-Zone`,
+        64,
+        192
+      );
+
+      // 4 LCD Metric Boxes
+      const boxes = [
+        { label: 'COOLING / HEATING LOAD', val: `${(res.coolingBtu / 1000).toFixed(1)}k / ${(res.heatingBtu / 1000).toFixed(1)}k`, sub: 'BTU/HR MANUAL J', color: '#0066B1' },
+        { label: 'AMBIENT HEAT FLOOR', val: `${res.lowAmbientFloorF}°F`, sub: res.coldClimateRequired ? 'HYPER-HEAT REQ' : 'STANDARD OK', color: '#E2231A' },
+        { label: 'CIRCUIT & BREAKER', val: res.recommendedVoltage.split(' ')[0], sub: res.breakerSpec.split('·')[1]?.trim() || 'DEDICATED', color: '#F5F7FA' },
+        { label: '5-YR OPERATING COST', val: `$${res.fiveYearCostUsd.toLocaleString()}`, sub: `SAVES $${res.fiveYearSavingsUsd.toLocaleString()} VS 14 SEER2`, color: '#22C55E' },
+      ];
+
+      boxes.forEach((b, i) => {
+        const bx = 64 + i * 274;
+        ctx.fillStyle = '#0C0E12';
+        ctx.fillRect(bx, 240, 254, 148);
+        ctx.strokeStyle = '#3E4556';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx, 240, 254, 148);
+
+        ctx.fillStyle = '#9BA3B4';
+        ctx.font = '700 13px monospace';
+        ctx.fillText(b.label, bx + 18, 274);
+
+        ctx.fillStyle = b.color;
+        ctx.font = '700 34px monospace';
+        ctx.fillText(b.val, bx + 18, 326);
+
+        ctx.fillStyle = '#9BA3B4';
+        ctx.font = '600 13px monospace';
+        ctx.fillText(b.sub, bx + 18, 362);
+      });
+
+      // Top Match Strip
+      ctx.fillStyle = '#181B22';
+      ctx.fillRect(64, 424, 1072, 104);
+      ctx.strokeStyle = '#0066B1';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(64, 424, 1072, 104);
+
+      ctx.fillStyle = '#0066B1';
+      ctx.font = '700 14px monospace';
+      ctx.fillText('TOP MATCHED 2026 UNIT', 88, 456);
+
+      ctx.fillStyle = '#F5F7FA';
+      ctx.font = '700 30px sans-serif';
+      ctx.fillText(
+        `${res.topMatch.name} — ${res.topMatch.seer2} SEER2 · ${res.topMatch.hspf2} HSPF2 · ${res.topMatch.minHeatTempF}°F · ${res.topMatch.installType}`,
+        88,
+        500
+      );
+
+      // Zero-watermark source URL footer
+      ctx.fillStyle = '#9BA3B4';
+      ctx.font = '700 18px monospace';
+      ctx.fillText('DUCTLESSSIZER.COM', 64, 586);
+      ctx.font = '400 15px monospace';
+      ctx.fillText('Independent ACCA Manual J Calculator · Zero Brand Sponsorship', 310, 586);
+
+      return canvas;
+    }
+
+    function showStatus(msg: string) {
+      const el = document.getElementById('action-status');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3500);
+    }
+
+    // Wire sliders
+    elSqft?.addEventListener('input', () => { state.sqft = Number(elSqft.value); renderAll(); });
+    elCeil?.addEventListener('input', () => { state.ceilingFt = Number(elCeil.value); renderAll(); });
+    elKwh?.addEventListener('input', () => { state.kwhRate = Number(elKwh.value); renderAll(); });
+
+    // Wire segmented switches
+    document.querySelectorAll<HTMLElement>('[data-seg]').forEach((group) => {
+      const key = group.dataset.seg as keyof typeof state;
+      group.querySelectorAll<HTMLButtonElement>('button[data-val]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.val || '';
+          if (key === 'zones') state.zones = Number(val);
+          else if (key === 'climateZone') state.climateZone = val as ClimateZone;
+          else if (key === 'insulation') state.insulation = val as InsulationGrade;
+          else if (key === 'sunExposure') state.sunExposure = val as SunExposure;
+          renderAll();
+        });
+      });
+    });
+
+    // Wire popular preset chips (SPA-like update + URL sync)
+    document.querySelectorAll<HTMLAnchorElement>('[data-preset-chip]').forEach((chip) => {
+      chip.addEventListener('click', (e) => {
+        e.preventDefault();
+        state.sqft = Number(chip.dataset.sqft || 800);
+        state.climateZone = (chip.dataset.zone as ClimateZone) || '3-4';
+        state.insulation = (chip.dataset.insul as InsulationGrade) || 'avg';
+        state.zones = Number(chip.dataset.zones || 1);
+        state.ceilingFt = Number(chip.dataset.ceil || 8);
+        state.sunExposure = (chip.dataset.sun as SunExposure) || 'normal';
+        try { history.replaceState(null, '', chip.getAttribute('href') || '/'); } catch {}
+        renderAll();
+      });
+    });
+
+    // Wire Action Toolbar
+    document.getElementById('btn-copy-spec')?.addEventListener('click', async () => {
+      const ok = await safeCopyText(buildSpecSheetText());
+      showStatus(ok ? 'HVAC Contractor Spec Sheet copied to clipboard.' : 'Copy blocked by browser — try again.');
+    });
+
+    document.getElementById('btn-download-png')?.addEventListener('click', () => {
+      const canvas = renderSpecCardCanvas();
+      const a = document.createElement('a');
+      a.download = `ductlesssizer-${state.sqft}sqft-${state.zones}zone.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      showStatus('1200×630 HVAC Spec Card PNG downloaded.');
+    });
+
+    document.getElementById('btn-share-result')?.addEventListener('click', async () => {
+      const res = calculateMiniSplitLoad(state);
+      const canvas = renderSpecCardCanvas();
+      const shareUrl = `https://ductlesssizer.com/?sqft=${state.sqft}&ceil=${state.ceilingFt}&zone=${state.climateZone}&insul=${state.insulation}&sun=${state.sunExposure}&zones=${state.zones}`;
+      const outcome = await shareCanvasOrText({
+        title: `DuctlessSizer: ${(res.nominalClass / 1000).toFixed(0)}k BTU (${res.tonnage}) for ${state.sqft} sq ft`,
+        text: `Manual J Load: ${res.designBtu.toLocaleString()} BTU/hr · Match: ${res.topMatch.name} (${res.topMatch.seer2} SEER2, ${res.topMatch.minHeatTempF}°F)`,
+        url: shareUrl,
+        canvas,
+        fileName: `ductlesssizer-${state.sqft}sqft.png`,
+      });
+      showStatus(outcome.startsWith('native') ? 'Shared via native share sheet.' : 'Spec card downloaded & link copied.');
+    });
+
+    document.getElementById('btn-copy-embed')?.addEventListener('click', async () => {
+      const embedUrl = `https://ductlesssizer.com/?embed=1&sqft=${state.sqft}&ceil=${state.ceilingFt}&zone=${state.climateZone}&insul=${state.insulation}&zones=${state.zones}`;
+      const snippet = `<iframe src="${embedUrl}" width="100%" height="680" style="border:1px solid #2B303C;" title="DuctlessSizer Mini-Split BTU Calculator" loading="lazy"></iframe>`;
+      const ok = await safeCopyText(snippet);
+      showStatus(ok ? 'Parameterized <iframe> embed code copied.' : 'Copy blocked by browser.');
+    });
+
+    // Wire Catalog Matrix Filters
+    document.querySelectorAll<HTMLButtonElement>('[data-cat-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const f = btn.dataset.catFilter || 'all';
+        document.querySelectorAll<HTMLButtonElement>('[data-cat-filter]').forEach((b) => b.classList.toggle('is-active', b === btn));
+        document.querySelectorAll<HTMLTableRowElement>('[data-unit-row]').forEach((row) => {
+          const show =
+            f === 'all' ||
+            (f === '115v' && row.dataset.voltage === '115v') ||
+            (f === '230v' && row.dataset.voltage === '230v') ||
+            (f === 'diy' && row.dataset.diy === 'diy') ||
+            (f === 'cold' && row.dataset.cold === 'cold');
+          row.classList.toggle('hidden', !show);
+        });
+      });
+    });
+
+    hydrateFromUrl();
+    renderAll();
+  </script>
+</BaseLayout>

@@ -1,0 +1,244 @@
+@import "tailwindcss";
+@source "../../node_modules/@mf/core/src/admin";
+@source "../../node_modules/@mf/core/src/legal";
+
+@layer base {
+  :root,
+  html[data-theme="dark"] {
+    --bg: #111317;
+    --surface: #181B22;
+    --surface-alt: #0C0E12;
+    --surface-elevated: #222630;
+    --ink: #F5F7FA;
+    --body: #C9D0DC;
+    --muted: #9BA3B4;
+    --border: #2B303C;
+    --border-strong: #3E4556;
+    --accent: #0066B1;
+    --accent-light: #1C69D4;
+    --crimson: #E2231A;
+    --lcd-green: #22C55E;
+    --lcd-amber: #F59E0B;
+    --accent-ink: #FFFFFF;
+    --radius: 0px;
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-display: 'Space Grotesk', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Backwards-compatible aliases */
+    --bg-ivory: var(--bg);
+    --bg-paper: var(--surface);
+    --ink-primary: var(--ink);
+    --ink-muted: var(--muted);
+    --accent-sage: var(--accent);
+    --accent-gold: var(--crimson);
+    --border-warm: var(--border);
+  }
+
+  html[data-theme="light"] {
+    --bg: #F2F4F7;
+    --surface: #FFFFFF;
+    --surface-alt: #E6EBF2;
+    --surface-elevated: #F8FAFC;
+    --ink: #0F131A;
+    --body: #2D3748;
+    --muted: #4A5568;
+    --border: #CBD5E1;
+    --border-strong: #94A3B8;
+    --accent: #005A9E;
+    --accent-light: #1557B0;
+    --crimson: #C81E17;
+    --lcd-green: #15803D;
+    --lcd-amber: #B45309;
+    --accent-ink: #FFFFFF;
+  }
+
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, .font-display, .font-serif-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Signature M-inspired precision tricolor divider (3px — never a button fill) */
+.m-stripe {
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(90deg, #0066B1 0% 34%, #1C69D4 34% 67%, #E2231A 67% 100%);
+}
+
+/* Brushed industrial instrument chassis */
+.panel-chassis {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0px;
+}
+
+.panel-chassis-elevated {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 0px;
+}
+
+/* Recessed LCD readout well */
+.lcd-well {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+  border-radius: 0px;
+}
+
+html[data-theme="light"] .lcd-well {
+  box-shadow: inset 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+/* Segmented tactile hardware switch */
+.seg-switch {
+  display: inline-flex;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-alt);
+  padding: 2px;
+  gap: 2px;
+}
+
+.seg-btn {
+  flex: 1 1 0%;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 7px 8px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.seg-btn:hover {
+  color: var(--ink);
+}
+
+.seg-btn[aria-pressed="true"],
+.seg-btn.is-active {
+  background: var(--accent);
+  color: #FFFFFF;
+  border-color: var(--accent-light);
+}
+
+/* Machined precision range slider */
+input[type="range"].hvac-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border-strong);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].hvac-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 22px;
+  background: var(--ink);
+  border: 2px solid var(--accent);
+  cursor: pointer;
+}
+
+input[type="range"].hvac-slider::-moz-range-thumb {
+  width: 18px;
+  height: 22px;
+  background: var(--ink);
+  border: 2px solid var(--accent);
+  border-radius: 0px;
+  cursor: pointer;
+}
+
+/* Primary & Secondary Industrial Buttons (sharp 0px corners, machined tracking) */
+.ui-card, .paper-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0px;
+}
+
+.ui-card:hover, .paper-card:hover {
+  border-color: var(--accent);
+}
+
+.ui-btn-primary {
+  background: var(--accent);
+  color: #FFFFFF;
+  border: 1px solid var(--accent-light);
+  border-radius: 0px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: background-color 150ms ease, filter 150ms ease;
+}
+
+.ui-btn-primary:hover {
+  filter: brightness(1.1);
+}
+
+.ui-btn-outline {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  border-radius: 0px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.ui-btn-outline:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+.spring-press {
+  transition: transform 180ms var(--ease-spring), filter 160ms ease, background-color 160ms ease;
+}
+
+.spring-press:active {
+  transform: scale(0.97);
+}
+
+@media print {
+  header, footer, nav, .no-print, button, select, input[type="search"] {
+    display: none !important;
+  }
+  html, body {
+    background: #FFFFFF !important;
+    color: #0F131A !important;
+  }
+}

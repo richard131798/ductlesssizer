@@ -1,0 +1,127 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { BTU_PROOFS } from '../../data/btu-proofs';
+import { calculateMiniSplitLoad } from '../../lib/btu-engine';
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'BTU Sizing Proofs', item: `${SITE.url}/btu/` },
+  ],
+};
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: 'Room & Climate Mini-Split BTU Sizing Proofs (10 Worked Manual J Scenarios)',
+  dateModified: '2026-12-01',
+  author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+};
+---
+
+<BaseLayout
+  title="Mini-Split BTU Sizing Proofs by Room (10 Guides)"
+  description="Worked ACCA Manual J mini-split BTU sizing proofs for 400 sq ft garages, 600 sq ft sunrooms, 1,000 sq ft basements, ADUs, and sub-zero climates."
+  jsonLd={[breadcrumbLd, articleLd]}
+>
+  <section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-6">
+    <div class="border-b pb-4 space-y-2" style="border-color:var(--border)">
+      <div class="font-mono text-[10px] uppercase tracking-[0.14em]" style="color:var(--accent)">
+        ACCA Manual J Worked Proofs · Verified Dec 2026
+      </div>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-tight" style="color:var(--ink)">
+        Room &amp; Climate Mini-Split BTU Sizing Proofs (10)
+      </h1>
+      <p class="text-sm max-w-3xl" style="color:var(--body)">
+        Real thermal-envelope calculations showing exact cooling/heating BTU loads, 115V vs 230V cutoffs, short-cycling risks, and 5-year SEER2 electricity costs for 10 residential mini-split projects. Customize any room inside the <a href="/" class="underline font-semibold" style="color:var(--accent)">interactive BTU sizer panel</a>.
+      </p>
+    </div>
+
+    <!-- Summary Comparison Table across all 10 proofs -->
+    <div class="panel-chassis overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs font-mono">
+        <thead>
+          <tr class="text-[10px] uppercase tracking-wider border-b" style="background:var(--surface-alt);border-color:var(--border);color:var(--muted)">
+            <th class="p-3">Room Scenario</th>
+            <th class="p-3">Area / Ceiling</th>
+            <th class="p-3">Zone / Insul</th>
+            <th class="p-3">Peak Manual J</th>
+            <th class="p-3">Nominal Size</th>
+            <th class="p-3">5-Yr Cost</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y" style="border-color:var(--border)">
+          {BTU_PROOFS.map((p) => {
+            const res = calculateMiniSplitLoad(p);
+            return (
+              <tr>
+                <td class="p-3 font-sans font-bold" style="color:var(--ink)">
+                  <a href={`/btu/${p.slug}/`} class="hover:underline">{p.title.replace(' (2026 Proof)', '').replace(' (2026)', '')}</a>
+                </td>
+                <td class="p-3" style="color:var(--body)">{p.sqft.toLocaleString()} sq ft · {p.ceilingFt} ft</td>
+                <td class="p-3" style="color:var(--muted)">Z{p.climateZone} · {p.insulation}</td>
+                <td class="p-3 font-bold" style="color:var(--ink)">{res.designBtu.toLocaleString()} BTU</td>
+                <td class="p-3 font-bold" style="color:var(--accent)">{(res.nominalClass / 1000).toFixed(0)}k BTU ({res.tonnage})</td>
+                <td class="p-3 font-bold" style="color:var(--lcd-green)">${res.fiveYearCostUsd.toLocaleString()}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {BTU_PROOFS.map((p) => {
+        const res = calculateMiniSplitLoad(p);
+        return (
+          <article class="panel-chassis p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2 font-mono text-[10px] uppercase">
+                <span class="px-2 py-0.5 font-bold" style="background:var(--accent);color:#FFFFFF">
+                  {(res.nominalClass / 1000).toFixed(0)},000 BTU ({res.tonnage})
+                </span>
+                <span style="color:var(--muted)">Zone {p.climateZone} · {p.zones}Z</span>
+              </div>
+              <h2 class="font-display text-base font-bold leading-snug" style="color:var(--ink)">
+                <a href={`/btu/${p.slug}/`} class="hover:underline">{p.h1}</a>
+              </h2>
+              <div class="lcd-well p-2.5 font-mono text-[11px] space-y-1">
+                <div class="flex justify-between">
+                  <span style="color:var(--muted)">Envelope</span>
+                  <span style="color:var(--ink)">{p.sqft.toLocaleString()} sq ft · {p.ceilingFt} ft · {p.insulation}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span style="color:var(--muted)">Peak Load</span>
+                  <span style="color:var(--ink)">{res.designBtu.toLocaleString()} BTU/hr</span>
+                </div>
+                <div class="flex justify-between">
+                  <span style="color:var(--muted)">Top Match</span>
+                  <span style="color:var(--accent)">{res.topMatch.shortName}</span>
+                </div>
+              </div>
+            </div>
+            <a href={`/btu/${p.slug}/`} class="ui-btn-outline block text-center px-3 py-2 text-[11px]">
+              Open Worked Proof →
+            </a>
+          </article>
+        );
+      })}
+    </div>
+
+    <div class="panel-chassis p-5 space-y-2.5">
+      <h2 class="font-display text-base font-bold uppercase" style="color:var(--ink)">4 Manual J Rules That Prevent Mini-Split Sizing Errors</h2>
+      <ul class="space-y-1.5 text-xs list-disc pl-5" style="color:var(--body)">
+        <li><strong>Always size to the higher of cooling or heating:</strong> In IECC Zone 5–7, winter heating load exceeds summer cooling by 45%–85%.</li>
+        <li><strong>Apply ceiling height volume scaling:</strong> Every foot above an 8 ft ceiling adds <code>+8.5%</code> conditioned air volume and convective wall area.</li>
+        <li><strong>Never oversize in Zone 1–2 humid summers:</strong> Oversized compressors short-cycle and leave indoor humidity above <code>60% RH</code>.</li>
+        <li><strong>Split partitioned rooms across multiple heads:</strong> A single 24k wall head cannot push conditioned air through closed bedroom doors.</li>
+      </ul>
+      <div class="pt-2">
+        <a href="/" class="ui-btn-primary inline-block px-4 py-2 text-[11px]">Open Interactive BTU Sizer →</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

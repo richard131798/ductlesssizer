@@ -1,0 +1,35 @@
+# DuctlessSizer
+
+> ACCA Manual J Mini-Split BTU Load Calculator, Cold-Climate Hyper-Heat Floor & 5-Year SEER2 Operating Cost Workbench (2026 Specs Verified: Dec 2026).
+
+## Interactive Instrument Panel
+- [Home BTU Sizer Panel](https://ductlesssizer.com/): Full tactile industrial mini-split BTU load calculator (150–2,500 sq ft, 8–14 ft ceilings, IECC Zones 1–7, 1–4 indoor zones, SEER2 5-year kWh cost, reactive SVG thermal blueprint, contractor spec sheet copy & 1200×630 PNG export).
+- [Head-to-Head Comparisons (12)](https://ductlesssizer.com/compare/): Verified 2026 matchups including MRCOOL DIY vs Senville AURA, Mitsubishi Hyper-Heat vs Daikin Aurora, 115V vs 230V, and DIY pre-charged vs pro-vac install.
+- [Room & Climate BTU Proofs (10)](https://ductlesssizer.com/btu/): Worked Manual J sizing proofs for 400 sq ft garages, 600 sq ft sunrooms, 1,000 sq ft basements, sub-zero hyper-heat climates, and multi-zone layouts.
+- [HVAC Field Guides](https://ductlesssizer.com/learn/): Reference checklists and electrical/refrigerant sizing guides.
+
+## Canonical 2026 Mini-Split Catalog (10 Verified Models)
+- MRCOOL DIY 4th Gen 12k (22.0 SEER2, 115V, -13°F, Pre-Charged DIY)
+- MRCOOL DIY 4th Gen 18k (20.5 SEER2, 208/230V, -13°F, Pre-Charged DIY)
+- MRCOOL DIY 4th Gen 24k (20.5 SEER2, 208/230V, -13°F, Pre-Charged DIY)
+- Senville LETO 12k (20.8 SEER2, 115V, 5°F, Pro-Vac)
+- Senville AURA 18k Cold Climate (23.0 SEER2, 208/230V, -22°F, Pro-Vac)
+- Pioneer Diamante Pro 12k (21.5 SEER2, 115V, -13°F, Pro-Vac)
+- Della Vario 12k (19.0 SEER2, 115V, 5°F, Pro-Vac)
+- Mitsubishi MSZ-FS12NA Hyper-Heat (26.1 SEER2, 208/230V, -22°F, Dealer Pro)
+- Daikin Aurora 18k (20.0 SEER2, 208/230V, -15°F, Dealer Pro)
+- Fujitsu Halcyon 12k XLTH (29.4 SEER2, 208/230V, -15°F, Dealer Pro)
+
+## Standards & Compliance
+- [About & Methodology](https://ductlesssizer.com/about/): ACCA Manual J, ENERGY STAR, AHRI Directory, DOE Heat Pump Guide, EPA Section 608 & NEC electrical notes.
+- [Privacy Policy](https://ductlesssizer.com/privacy/)
+- [Terms of Service](https://ductlesssizer.com/terms/)
+- [Affiliate Disclosure & Refund Policy](https://ductlesssizer.com/refund/)
+
+## Agentic & Read-Only MCP Discovery
+- [AI Catalog (ARD 1.0)](https://ductlesssizer.com/.well-known/ai-catalog.json)
+- [MCP Server Card](https://ductlesssizer.com/mcp/server-card)
+- [Read-Only MCP Endpoint](https://ductlesssizer.com/mcp): JSON-RPC 2.0 tools `calculate_minisplit_btu` and `compare_minisplit_models`.
+
+## Contact
+- Email: care@ductlesssizer.com

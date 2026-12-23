@@ -1,0 +1,276 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MicroFeedbackBar from '../../components/MicroFeedbackBar.astro';
+import { SITE } from '../../config/site';
+import { BTU_PROOFS, type BtuProofData } from '../../data/btu-proofs';
+import { calculateMiniSplitLoad } from '../../lib/btu-engine';
+
+export function getStaticPaths() {
+  return BTU_PROOFS.map((p) => ({
+    params: { slug: p.slug },
+    props: { proof: p },
+  }));
+}
+
+interface Props {
+  proof: BtuProofData;
+}
+
+const { proof } = Astro.props;
+const res = calculateMiniSplitLoad({
+  sqft: proof.sqft,
+  ceilingFt: proof.ceilingFt,
+  climateZone: proof.climateZone,
+  insulation: proof.insulation,
+  sunExposure: proof.sunExposure,
+  zones: proof.zones,
+  kwhRate: proof.kwhRate,
+});
+
+// Sensitivity table across all 3 insulation grades for this exact room
+const sensPoor = calculateMiniSplitLoad({ ...proof, insulation: 'poor' });
+const sensAvg = calculateMiniSplitLoad({ ...proof, insulation: 'avg' });
+const sensTight = calculateMiniSplitLoad({ ...proof, insulation: 'tight' });
+
+const presetUrl = `/?sqft=${proof.sqft}&ceil=${proof.ceilingFt}&zone=${proof.climateZone}&insul=${proof.insulation}&sun=${proof.sunExposure}&zones=${proof.zones}&kwh=${proof.kwhRate.toFixed(2)}`;
+const related = BTU_PROOFS.filter((x) => x.slug !== proof.slug).slice(0, 3);
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'BTU Proofs', item: `${SITE.url}/btu/` },
+    { '@type': 'ListItem', position: 3, name: proof.h1, item: `${SITE.url}/btu/${proof.slug}/` },
+  ],
+};
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: proof.h1,
+  dateModified: '2026-12-01',
+  author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+  publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: proof.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title={proof.title}
+  description={proof.description}
+  jsonLd={[breadcrumbLd, articleLd, faqLd]}
+  nextSteps={[
+    {
+      href: presetUrl,
+      label: 'Customize in Panel',
+      title: `Adjust ${proof.sqft.toLocaleString()} sq ft in Calculator`,
+      desc: 'Tweak ceiling height, electricity rate, and climate zone in the live SVG panel.',
+    },
+    {
+      href: '/compare/',
+      label: 'Unit Matchups',
+      title: '12 Head-to-Head Comparisons',
+      desc: 'Compare MRCOOL DIY, Senville AURA, Mitsubishi Hyper-Heat, and Daikin Aurora.',
+    },
+    {
+      href: '/btu/',
+      label: 'More Proofs',
+      title: 'All 10 Room & Climate Proofs',
+      desc: 'Review worked Manual J equations for garages, basements, ADUs, and multi-zone homes.',
+    },
+  ]}
+>
+  <article class="mx-auto max-w-5xl px-4 py-6 sm:px-6 space-y-6">
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="font-mono text-[11px] flex flex-wrap items-center gap-1.5" style="color:var(--muted)">
+      <a href="/" class="hover:underline">Home</a>
+      <span>/</span>
+      <a href="/btu/" class="hover:underline">BTU Proofs</a>
+      <span>/</span>
+      <span style="color:var(--ink)">{proof.sqft.toLocaleString()} sq ft · Zone {proof.climateZone}</span>
+    </nav>
+
+    <header class="border-b pb-4 space-y-2" style="border-color:var(--border)">
+      <div class="font-mono text-[10px] uppercase tracking-[0.14em]" style="color:var(--muted)">
+        BTU &amp; SEER2 Specs Verified: Dec 2026 · Independent Editorial — Zero Brand Sponsorship
+      </div>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-tight" style="color:var(--ink)">
+        {proof.h1}
+      </h1>
+    </header>
+
+    <!-- ANSWER-FIRST QUICK VERDICT BOX -->
+    <section class="panel-chassis p-5 border-l-4 space-y-4" style="border-left-color:var(--accent)" data-track-sec="btu_verdict">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-mono text-[11px] font-bold uppercase tracking-wider px-2 py-0.5" style="background:var(--accent);color:#FFFFFF">
+          Recommended: {(res.nominalClass / 1000).toFixed(0)},000 BTU ({res.tonnage}) · {res.perHeadLayout}
+        </span>
+        <a href={presetUrl} class="font-mono text-xs font-bold underline" style="color:var(--accent)">
+          Open in Interactive BTU Panel →
+        </a>
+      </div>
+      <p class="text-sm leading-relaxed" style="color:var(--ink)">{proof.quickAnswer}</p>
+
+      <!-- Live SSR Manual J Telemetry Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="lcd-well p-3">
+          <div class="font-mono text-[10px] uppercase" style="color:var(--muted)">Cooling / Heating</div>
+          <div class="font-mono text-sm font-bold tabular-nums mt-1" style="color:var(--ink)">
+            {res.coolingBtu.toLocaleString()} / {res.heatingBtu.toLocaleString()}
+          </div>
+          <div class="font-mono text-[10px]" style="color:var(--muted)">BTU/hr Manual J</div>
+        </div>
+        <div class="lcd-well p-3">
+          <div class="font-mono text-[10px] uppercase" style="color:var(--muted)">Circuit Spec</div>
+          <div class="font-mono text-sm font-bold tabular-nums mt-1" style="color:var(--ink)">
+            {res.recommendedVoltage}
+          </div>
+          <div class="font-mono text-[10px]" style="color:var(--muted)">{res.breakerSpec.split('·')[1]?.trim()}</div>
+        </div>
+        <div class="lcd-well p-3">
+          <div class="font-mono text-[10px] uppercase" style="color:var(--muted)">Ambient Floor</div>
+          <div class="font-mono text-sm font-bold tabular-nums mt-1" style="color:var(--crimson)">
+            {res.lowAmbientFloorF}°F Min Heat
+          </div>
+          <div class="font-mono text-[10px]" style="color:var(--muted)">IECC Zone {proof.climateZone}</div>
+        </div>
+        <div class="lcd-well p-3">
+          <div class="font-mono text-[10px] uppercase" style="color:var(--muted)">5-Yr SEER2 Cost</div>
+          <div class="font-mono text-sm font-bold tabular-nums mt-1" style="color:var(--lcd-green)">
+            ${res.fiveYearCostUsd.toLocaleString()}
+          </div>
+          <div class="font-mono text-[10px]" style="color:var(--muted)">Saves ${res.fiveYearSavingsUsd.toLocaleString()} vs 14 SEER2</div>
+        </div>
+      </div>
+
+      <!-- Matched 2026 Unit Card -->
+      <div class="panel-chassis-elevated p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-0.5">
+          <div class="font-mono text-[10px] uppercase tracking-wider" style="color:var(--accent)">Top Matched 2026 Unit</div>
+          <div class="font-display text-base font-bold" style="color:var(--ink)">{res.topMatch.name}</div>
+          <div class="font-mono text-xs" style="color:var(--muted)">
+            {res.topMatch.seer2} SEER2 · {res.topMatch.hspf2} HSPF2 · {res.topMatch.minHeatTempF}°F · {res.topMatch.voltage} ({res.topMatch.breakerAmps}A) · {res.topMatch.installType}
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <a
+            href={`/api/go?p=${res.topMatch.affiliateSlug}&pos=btu_match_${proof.slug}`}
+            target="_blank"
+            rel="sponsored nofollow noopener"
+            class="ui-btn-primary px-4 py-2.5 text-xs"
+          >
+            Check {res.topMatch.shortName} →
+          </a>
+          <a href="/compare/" class="ui-btn-outline px-4 py-2.5 text-xs">
+            Compare 10 Units →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSULATION SENSITIVITY TABLE (Poor vs Average vs Tight Envelope) -->
+    <section class="panel-chassis overflow-x-auto" data-track-sec="insulation_sensitivity">
+      <div class="px-4 py-3 border-b flex items-center justify-between gap-2" style="background:var(--surface-alt);border-color:var(--border)">
+        <h2 class="font-display text-sm font-bold uppercase" style="color:var(--ink)">
+          Envelope Sensitivity Table ({proof.sqft.toLocaleString()} sq ft · {proof.ceilingFt} ft Ceiling · Zone {proof.climateZone})
+        </h2>
+        <span class="font-mono text-[10px]" style="color:var(--muted)">@ ${proof.kwhRate.toFixed(2)}/kWh</span>
+      </div>
+      <table class="w-full text-left border-collapse text-xs font-mono">
+        <thead>
+          <tr class="text-[10px] uppercase tracking-wider border-b" style="border-color:var(--border);color:var(--muted)">
+            <th class="p-3">Insulation Grade</th>
+            <th class="p-3">Cool / Heat BTU</th>
+            <th class="p-3">Recommended Size</th>
+            <th class="p-3">Breaker Spec</th>
+            <th class="p-3">5-Yr Cost</th>
+            <th class="p-3">Best Unit Match</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y" style="border-color:var(--border)">
+          {[
+            { label: 'Poor / Uninsulated', r: sensPoor, active: proof.insulation === 'poor' },
+            { label: 'Average 1980s Home', r: sensAvg, active: proof.insulation === 'avg' },
+            { label: 'Tight Spray-Foam', r: sensTight, active: proof.insulation === 'tight' },
+          ].map((row) => (
+            <tr style={row.active ? 'background:color-mix(in srgb, var(--accent) 10%, transparent)' : ''}>
+              <td class="p-3 font-bold" style="color:var(--ink)">{row.label} {row.active ? '★' : ''}</td>
+              <td class="p-3" style="color:var(--body)">{row.r.coolingBtu.toLocaleString()} / {row.r.heatingBtu.toLocaleString()}</td>
+              <td class="p-3 font-bold" style="color:var(--accent)">{(row.r.nominalClass / 1000).toFixed(0)}k BTU ({row.r.tonnage})</td>
+              <td class="p-3" style="color:var(--muted)">{row.r.recommendedVoltage}</td>
+              <td class="p-3 font-bold" style="color:var(--lcd-green)">${row.r.fiveYearCostUsd.toLocaleString()}</td>
+              <td class="p-3" style="color:var(--ink)">{row.r.topMatch.shortName}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ENVELOPE & MANUAL J BREAKDOWN -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {proof.envelopeNotes.map((sec) => (
+        <div class="panel-chassis p-4 space-y-2">
+          <h2 class="font-display text-sm font-bold uppercase tracking-tight" style="color:var(--ink)">{sec.heading}</h2>
+          <p class="text-xs leading-relaxed" style="color:var(--body)">{sec.body}</p>
+        </div>
+      ))}
+    </section>
+
+    <!-- WHO SHOULD SKIP / WHEN TO CALL A LICENSED HVAC PRO -->
+    <section class="panel-chassis p-5 border-l-4 space-y-2.5" style="border-left-color:var(--crimson)" data-track-sec="who_should_skip">
+      <span class="font-mono text-[10px] font-bold uppercase tracking-[0.14em]" style="color:var(--crimson)">
+        Field Reality Check · EPA 608 &amp; NEC Safety
+      </span>
+      <h2 class="font-display text-lg font-bold uppercase" style="color:var(--ink)">
+        Who Should Skip &amp; When to Call a Licensed HVAC Pro
+      </h2>
+      <ul class="space-y-2 text-xs leading-relaxed list-disc pl-5" style="color:var(--body)">
+        {proof.whoShouldSkip.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- FAQ -->
+    <section class="panel-chassis p-5 space-y-3">
+      <h2 class="font-display text-lg font-bold uppercase" style="color:var(--ink)">Sizing FAQ</h2>
+      <div class="space-y-3">
+        {proof.faqs.map((f) => (
+          <div class="lcd-well p-3.5 space-y-1">
+            <h3 class="font-display text-sm font-bold" style="color:var(--ink)">{f.q}</h3>
+            <p class="text-xs leading-relaxed" style="color:var(--body)">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Related Proofs -->
+    <section class="space-y-3">
+      <h2 class="font-mono text-xs font-bold uppercase tracking-wider" style="color:var(--muted)">Related Room &amp; Climate Proofs</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {related.map((r) => (
+          <a href={`/btu/${r.slug}/`} class="panel-chassis p-3.5 block hover:opacity-90">
+            <div class="font-display text-xs font-bold" style="color:var(--ink)">{r.title}</div>
+            <div class="font-mono text-[10px] mt-1" style="color:var(--accent)">{r.sqft.toLocaleString()} sq ft · Zone {r.climateZone} →</div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <p class="font-mono text-[11px]" style="color:var(--muted)">
+      FTC Disclosure: Outbound links via /api/go are Amazon Associates links (tag=fieldspec-20) that support independent editorial testing at zero extra cost to you.
+    </p>
+
+    <MicroFeedbackBar label="room BTU sizing proof" />
+  </article>
+</BaseLayout>

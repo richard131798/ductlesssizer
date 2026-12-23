@@ -1,0 +1,273 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MicroFeedbackBar from '../../components/MicroFeedbackBar.astro';
+import { SITE } from '../../config/site';
+import { COMPARISONS, getCompareUnits, type ComparePageData } from '../../data/comparisons';
+
+export function getStaticPaths() {
+  return COMPARISONS.map((c) => ({
+    params: { slug: c.slug },
+    props: { comp: c },
+  }));
+}
+
+interface Props {
+  comp: ComparePageData;
+}
+
+const { comp } = Astro.props;
+const { unitA, unitB, winner } = getCompareUnits(comp);
+const related = COMPARISONS.filter((x) => x.slug !== comp.slug).slice(0, 3);
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Compare', item: `${SITE.url}/compare/` },
+    { '@type': 'ListItem', position: 3, name: comp.h1, item: `${SITE.url}/compare/${comp.slug}/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: comp.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title={comp.title}
+  description={comp.description}
+  jsonLd={[breadcrumbLd, faqLd]}
+  nextSteps={[
+    {
+      href: `/${comp.presetQuery}`,
+      label: 'Interactive Panel',
+      title: comp.presetLabel,
+      desc: 'Open this exact room size and climate zone inside the live Manual J BTU calculator.',
+    },
+    {
+      href: '/btu/',
+      label: 'Room Sizing Proofs',
+      title: '10 Room & Climate BTU Proofs',
+      desc: 'Verify garage, sunroom, basement, and sub-zero cold-climate Manual J math.',
+    },
+    {
+      href: '/compare/',
+      label: 'Full Matrix',
+      title: 'All 12 Mini-Split Comparisons',
+      desc: 'Browse every 2026 head-to-head spec matchup in our verified catalog.',
+    },
+  ]}
+>
+  <article class="mx-auto max-w-5xl px-4 py-6 sm:px-6 pb-24 md:pb-10 space-y-6">
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="font-mono text-[11px] flex flex-wrap items-center gap-1.5" style="color:var(--muted)">
+      <a href="/" class="hover:underline">Home</a>
+      <span>/</span>
+      <a href="/compare/" class="hover:underline">Compare</a>
+      <span>/</span>
+      <span style="color:var(--ink)">{unitA.shortName} vs {unitB.shortName}</span>
+    </nav>
+
+    <!-- Title & Verified Stamp -->
+    <header class="border-b pb-4 space-y-2" style="border-color:var(--border)">
+      <div class="font-mono text-[10px] uppercase tracking-[0.14em]" style="color:var(--muted)">
+        BTU &amp; SEER2 Specs Verified: Dec 2026 · Independent Editorial — Zero Brand Sponsorship
+      </div>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-tight" style="color:var(--ink)">
+        {comp.h1}
+      </h1>
+    </header>
+
+    <!-- ANSWER-FIRST VERDICT BOX (Above the Fold) -->
+    <section class="panel-chassis p-5 border-l-4 space-y-3" style="border-left-color:var(--accent)" data-track-sec="compare_verdict">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-mono text-[11px] font-bold uppercase tracking-wider px-2 py-0.5" style="background:var(--accent);color:#FFFFFF">
+          {comp.winnerLabel}
+        </span>
+        <a href={`/${comp.presetQuery}`} class="font-mono text-xs font-bold underline" style="color:var(--accent)">
+          {comp.presetLabel} →
+        </a>
+      </div>
+      <p class="text-sm leading-relaxed" style="color:var(--ink)">{comp.quickVerdict}</p>
+      <div class="flex flex-wrap items-center gap-2.5 pt-1">
+        <a
+          href={`/api/go?p=${winner.affiliateSlug}&pos=compare_verdict_${comp.slug}`}
+          target="_blank"
+          rel="sponsored nofollow noopener"
+          class="ui-btn-primary px-4 py-2.5 text-xs"
+        >
+          Check {winner.shortName} on Amazon →
+        </a>
+        <a href={`/${comp.presetQuery}`} class="ui-btn-outline px-4 py-2.5 text-xs">
+          Test Your Exact Sq Ft →
+        </a>
+      </div>
+    </section>
+
+    <!-- HEAD-TO-HEAD VERIFIED 2026 SPEC MATRIX -->
+    <section class="panel-chassis overflow-x-auto" data-track-sec="compare_table">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead>
+          <tr class="font-mono text-[10px] uppercase tracking-wider border-b" style="background:var(--surface-alt);border-color:var(--border);color:var(--muted)">
+            <th class="p-3.5">Engineering Metric</th>
+            <th class="p-3.5" style={`color:${winner.id === unitA.id ? 'var(--accent)' : 'var(--ink)'}`}>
+              {unitA.name} {winner.id === unitA.id ? '★' : ''}
+            </th>
+            <th class="p-3.5" style={`color:${winner.id === unitB.id ? 'var(--accent)' : 'var(--ink)'}`}>
+              {unitB.name} {winner.id === unitB.id ? '★' : ''}
+            </th>
+          </tr>
+        </thead>
+        <tbody class="divide-y font-mono" style="border-color:var(--border)">
+          <tr>
+            <td class="p-3" style="color:var(--muted)">Cooling / Heating BTU</td>
+            <td class="p-3 font-bold" style="color:var(--ink)">{unitA.btuCooling.toLocaleString()} / {unitA.btuHeating.toLocaleString()} BTU</td>
+            <td class="p-3 font-bold" style="color:var(--ink)">{unitB.btuCooling.toLocaleString()} / {unitB.btuHeating.toLocaleString()} BTU</td>
+          </tr>
+          <tr>
+            <td class="p-3" style="color:var(--muted)">SEER2 / HSPF2 Rating</td>
+            <td class="p-3 font-bold" style="color:var(--accent)">{unitA.seer2} SEER2 / {unitA.hspf2} HSPF2</td>
+            <td class="p-3 font-bold" style="color:var(--accent)">{unitB.seer2} SEER2 / {unitB.hspf2} HSPF2</td>
+          </tr>
+          <tr>
+            <td class="p-3" style="color:var(--muted)">Min Heating Temp Floor</td>
+            <td class="p-3 font-bold" style={`color:${unitA.minHeatTempF <= -15 ? 'var(--crimson)' : 'var(--ink)'}`}>{unitA.minHeatTempF}°F (100% @ {unitA.fullCapacityTempF}°F)</td>
+            <td class="p-3 font-bold" style={`color:${unitB.minHeatTempF <= -15 ? 'var(--crimson)' : 'var(--ink)'}`}>{unitB.minHeatTempF}°F (100% @ {unitB.fullCapacityTempF}°F)</td>
+          </tr>
+          <tr>
+            <td class="p-3" style="color:var(--muted)">Voltage &amp; Breaker</td>
+            <td class="p-3" style="color:var(--body)">{unitA.voltage} · {unitA.breakerAmps}A ({unitA.wireGauge})</td>
+            <td class="p-3" style="color:var(--body)">{unitB.voltage} · {unitB.breakerAmps}A ({unitB.wireGauge})</td>
+          </tr>
+          <tr>
+            <td class="p-3" style="color:var(--muted)">Install Method</td>
+            <td class="p-3" style="color:var(--body)">{unitA.installType}</td>
+            <td class="p-3" style="color:var(--body)">{unitB.installType}</td>
+          </tr>
+          <tr>
+            <td class="p-3" style="color:var(--muted)">Indoor Sound (Low)</td>
+            <td class="p-3" style="color:var(--body)">{unitA.indoorDba} dBA</td>
+            <td class="p-3" style="color:var(--body)">{unitB.indoorDba} dBA</td>
+          </tr>
+          <tr>
+            <td class="p-3" style="color:var(--muted)">Line-Set &amp; Refrigerant</td>
+            <td class="p-3" style="color:var(--body)">{unitA.lineSetSizes} · {unitA.refrigerant}</td>
+            <td class="p-3" style="color:var(--body)">{unitB.lineSetSizes} · {unitB.refrigerant}</td>
+          </tr>
+          <tr>
+            <td class="p-3" style="color:var(--muted)">MSRP Positioning</td>
+            <td class="p-3" style="color:var(--muted)">{unitA.msrpTier}</td>
+            <td class="p-3" style="color:var(--muted)">{unitB.msrpTier}</td>
+          </tr>
+          <tr>
+            <td class="p-3" style="color:var(--muted)">Retailer Check</td>
+            <td class="p-3">
+              <a href={`/api/go?p=${unitA.affiliateSlug}&pos=table_a_${comp.slug}`} target="_blank" rel="sponsored nofollow noopener" class="ui-btn-outline inline-block px-3 py-1.5 text-[10px]">
+                Check {unitA.shortName} →
+              </a>
+            </td>
+            <td class="p-3">
+              <a href={`/api/go?p=${unitB.affiliateSlug}&pos=table_b_${comp.slug}`} target="_blank" rel="sponsored nofollow noopener" class="ui-btn-outline inline-block px-3 py-1.5 text-[10px]">
+                Check {unitB.shortName} →
+              </a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- WORKED MANUAL J BTU & SEER2 KWH MATH -->
+    <section class="lcd-well p-5 space-y-2.5" data-track-sec="worked_math">
+      <div class="font-mono text-[10px] font-bold uppercase tracking-[0.14em]" style="color:var(--accent)">
+        Worked Manual J BTU &amp; 5-Year SEER2 kWh Equation
+      </div>
+      <h2 class="font-display text-lg font-bold uppercase" style="color:var(--ink)">
+        Real Operating Cost Math ({comp.scenarioSqft.toLocaleString()} sq ft · Zone {comp.scenarioZone} · ${comp.kwhRate.toFixed(2)}/kWh)
+      </h2>
+      <p class="font-mono text-xs leading-relaxed" style="color:var(--body)">{comp.workedMathSummary}</p>
+    </section>
+
+    <!-- TECHNICAL BREAKDOWN SECTIONS -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {comp.technicalBreakdown.map((sec) => (
+        <div class="panel-chassis p-4 space-y-2">
+          <h2 class="font-display text-sm font-bold uppercase tracking-tight" style="color:var(--ink)">{sec.heading}</h2>
+          <p class="text-xs leading-relaxed" style="color:var(--body)">{sec.body}</p>
+        </div>
+      ))}
+    </section>
+
+    <!-- WHO SHOULD SKIP / WHEN TO CALL A LICENSED HVAC PRO -->
+    <section class="panel-chassis p-5 border-l-4 space-y-2.5" style="border-left-color:var(--crimson)" data-track-sec="who_should_skip">
+      <span class="font-mono text-[10px] font-bold uppercase tracking-[0.14em]" style="color:var(--crimson)">
+        Field Reality Check · EPA 608 &amp; NEC Safety
+      </span>
+      <h2 class="font-display text-lg font-bold uppercase" style="color:var(--ink)">
+        Who Should Skip &amp; When to Call a Licensed HVAC Pro
+      </h2>
+      <ul class="space-y-2 text-xs leading-relaxed list-disc pl-5" style="color:var(--body)">
+        {comp.whoShouldSkip.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- FAQ -->
+    <section class="panel-chassis p-5 space-y-3">
+      <h2 class="font-display text-lg font-bold uppercase" style="color:var(--ink)">Frequently Asked Questions</h2>
+      <div class="space-y-3">
+        {comp.faqs.map((f) => (
+          <div class="lcd-well p-3.5 space-y-1">
+            <h3 class="font-display text-sm font-bold" style="color:var(--ink)">{f.q}</h3>
+            <p class="text-xs leading-relaxed" style="color:var(--body)">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Related Matchups -->
+    <section class="space-y-3">
+      <h2 class="font-mono text-xs font-bold uppercase tracking-wider" style="color:var(--muted)">Related 2026 Matchups</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {related.map((r) => (
+          <a href={`/compare/${r.slug}/`} class="panel-chassis p-3.5 block hover:opacity-90">
+            <div class="font-display text-xs font-bold" style="color:var(--ink)">{r.title}</div>
+            <div class="font-mono text-[10px] mt-1" style="color:var(--accent)">Compare Specs →</div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <p class="font-mono text-[11px]" style="color:var(--muted)">
+      FTC Disclosure: Outbound links routed via /api/go are Amazon Associates links (tag=fieldspec-20) that support independent editorial testing at zero extra cost to you.
+    </p>
+
+    <MicroFeedbackBar label="head-to-head comparison" />
+  </article>
+
+  <!-- MOBILE-ONLY (md:hidden) STICKY BOTTOM WINNER CTA BAR -->
+  <div
+    class="md:hidden fixed bottom-0 inset-x-0 z-50 border-t px-3.5 py-2.5 flex items-center justify-between gap-2.5 shadow-2xl no-print"
+    style="background:var(--surface);border-color:var(--border-strong)"
+  >
+    <div class="min-w-0">
+      <div class="font-mono text-[9px] uppercase tracking-wider" style="color:var(--accent)">Verified Winner</div>
+      <div class="font-display text-xs font-bold truncate" style="color:var(--ink)">{winner.shortName} · {winner.seer2} SEER2</div>
+    </div>
+    <a
+      href={`/api/go?p=${winner.affiliateSlug}&pos=mobile_sticky_${comp.slug}`}
+      target="_blank"
+      rel="sponsored nofollow noopener"
+      class="ui-btn-primary shrink-0 px-3.5 py-2 text-[11px]"
+    >
+      Check Winner →
+    </a>
+  </div>
+</BaseLayout>

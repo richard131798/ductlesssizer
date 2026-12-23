@@ -1,0 +1,119 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { COMPARISONS, getCompareUnits } from '../../data/comparisons';
+import { MINISPLITS } from '../../data/minisplits';
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Compare Mini-Splits', item: `${SITE.url}/compare/` },
+  ],
+};
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: '2026 Ductless Mini-Split Comparisons: 12 Head-to-Head Matchups & 10-Unit Matrix',
+  dateModified: '2026-12-01',
+  author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+};
+---
+
+<BaseLayout
+  title="2026 Mini-Split Comparisons (12 Head-to-Head)"
+  description="Compare 10 verified 2026 ductless mini-splits across 12 head-to-head matchups: MRCOOL DIY vs Senville AURA, Mitsubishi Hyper-Heat vs Daikin, 115V vs 230V."
+  jsonLd={[breadcrumbLd, articleLd]}
+>
+  <section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-6">
+    <div class="border-b pb-4 space-y-2" style="border-color:var(--border)">
+      <div class="font-mono text-[10px] uppercase tracking-[0.14em]" style="color:var(--accent)">
+        BTU &amp; SEER2 Specs Verified: Dec 2026 · Independent Editorial — Zero Brand Sponsorship
+      </div>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-tight" style="color:var(--ink)">
+        2026 Ductless Mini-Split Comparisons (12 Matchups)
+      </h1>
+      <p class="text-sm max-w-3xl" style="color:var(--body)">
+        Every comparison below uses verified AHRI cooling/heating BTU ratings, SEER2/HSPF2 efficiency scores (19.0–29.4 SEER2), -22°F to 5°F low-ambient floors, 15A–30A breaker specs, and worked 5-year electricity math. Need exact room tonnage first? <a href="/" class="underline font-semibold" style="color:var(--accent)">Open the Manual J BTU Sizer</a>.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {COMPARISONS.map((c) => {
+        const { unitA, unitB, winner } = getCompareUnits(c);
+        return (
+          <article class="panel-chassis p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2 font-mono text-[10px] uppercase">
+                <span class="px-2 py-0.5 font-bold" style="background:var(--accent);color:#FFFFFF">
+                  {unitA.nominalClass / 1000}K vs {unitB.nominalClass / 1000}K
+                </span>
+                <span style="color:var(--muted)">Zone {c.scenarioZone} · {c.scenarioSqft} sq ft</span>
+              </div>
+              <h2 class="font-display text-base font-bold leading-snug" style="color:var(--ink)">
+                <a href={`/compare/${c.slug}/`} class="hover:underline">{c.h1}</a>
+              </h2>
+              <div class="lcd-well p-2.5 font-mono text-[11px] space-y-1">
+                <div class="flex justify-between">
+                  <span style="color:var(--muted)">{unitA.shortName}</span>
+                  <span style="color:var(--ink)">{unitA.seer2} SEER2 · {unitA.minHeatTempF}°F</span>
+                </div>
+                <div class="flex justify-between">
+                  <span style="color:var(--muted)">{unitB.shortName}</span>
+                  <span style="color:var(--ink)">{unitB.seer2} SEER2 · {unitB.minHeatTempF}°F</span>
+                </div>
+              </div>
+              <p class="text-xs leading-relaxed" style="color:var(--body)">
+                <strong style="color:var(--accent)">Verdict:</strong> {winner.shortName} — {c.winnerLabel.split(':')[0]}.
+              </p>
+            </div>
+            <a href={`/compare/${c.slug}/`} class="ui-btn-outline block text-center px-3 py-2 text-[11px]">
+              Read Full Spec Matchup →
+            </a>
+          </article>
+        );
+      })}
+    </div>
+
+    <!-- Canonical 10-Model Spec Table -->
+    <div class="panel-chassis p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="font-display text-lg font-bold uppercase" style="color:var(--ink)">All 10 Verified 2026 Models (AHRI Submittal Specs)</h2>
+        <a href="/" class="ui-btn-primary px-3.5 py-1.5 text-[11px]">Run Custom BTU Load →</a>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs font-mono">
+          <thead>
+            <tr class="text-[10px] uppercase tracking-wider border-b" style="background:var(--surface-alt);border-color:var(--border);color:var(--muted)">
+              <th class="p-3">Model</th>
+              <th class="p-3">BTU Cool / Heat</th>
+              <th class="p-3">SEER2 / HSPF2</th>
+              <th class="p-3">Min Heat °F</th>
+              <th class="p-3">Voltage / Breaker</th>
+              <th class="p-3">dBA</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--border)">
+            {MINISPLITS.map((u) => (
+              <tr>
+                <td class="p-3 font-sans font-bold" style="color:var(--ink)">{u.name}</td>
+                <td class="p-3" style="color:var(--body)">{u.btuCooling.toLocaleString()} / {u.btuHeating.toLocaleString()}</td>
+                <td class="p-3 font-bold" style="color:var(--accent)">{u.seer2} / {u.hspf2}</td>
+                <td class="p-3 font-bold" style={`color:${u.minHeatTempF <= -15 ? 'var(--crimson)' : 'var(--ink)'}`}>{u.minHeatTempF}°F</td>
+                <td class="p-3" style="color:var(--body)">{u.voltage} ({u.breakerAmps}A)</td>
+                <td class="p-3" style="color:var(--muted)">{u.indoorDba} dBA</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul class="space-y-1.5 text-xs list-disc pl-5 pt-2" style="color:var(--body)">
+        <li><strong>Cold-Climate Cutoff:</strong> Units rated to <code>-15°F</code> or <code>-22°F</code> maintain 80%–100% heating capacity in IECC Zone 5–7 winters; <code>5°F</code> units are limited to Zone 1–4.</li>
+        <li><strong>Voltage Boundary:</strong> Single-zone 12k units can run on <code>115V 20A</code> (12 AWG); all 18k–24k units and true Hyper-Heat systems require <code>208/230V 15A–30A</code>.</li>
+        <li><strong>Commissioning Rule:</strong> Only MRCOOL DIY ships pre-charged Quick-Connect lines; all other brands require a 400 PSI nitrogen test and <code>&lt;500 micron</code> vacuum pull.</li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
